@@ -1,5 +1,7 @@
 import {sonavyrContent} from './sonavyr.mjs';
 import {chromaLens} from './chroma-lens.mjs';
+import {novyraContent} from './novyra.mjs';
+import {novyraCollapseIcon} from './novyra-icon.mjs';
 import {
   getProduct,
   products,
@@ -780,8 +782,21 @@ function sonavyrMock() {
     </div>`;
 }
 
+function novyraMock() {
+  return `<div class="mock">
+      <div class="mock-head">
+        <span class="mock-title"><span class="dot"></span>Novyra</span>
+        <span class="chip-row">${formatChip('novyra')}${chip('Notarized', 'flag')}</span>
+      </div>
+      <div class="mock-body novyra-card-visual">
+        ${novyraCollapseIcon({ variant: 'card', idPrefix: 'nvc' })}
+      </div>
+    </div>`;
+}
+
 const MOCKS = {
   sonavyr: sonavyrMock,
+  novyra: novyraMock,
   'mastering-suite': masteringSuiteMock,
   'tempo-delay': tempoDelayMock,
   mixrack: mixRackMock,
@@ -1101,7 +1116,7 @@ export function renderHome() {
     canonical: `${HUB_ORIGIN}/`,
     current: 'hub',
     jsonLd: homeJsonLd(),
-    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script>`,
+    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script>`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="hero-grid hero--stacked">
@@ -1144,7 +1159,7 @@ export function renderProducts() {
     canonical: `${HUB_ORIGIN}/products/`,
     current: 'products',
     jsonLd: productsJsonLd(),
-    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script>`,
+    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script>`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="rise">
@@ -1767,6 +1782,7 @@ export function renderContact() {
               <label class="form-label" for="category">Category</label>
               <select id="category" name="category" class="field">
                 <option value="Technical support">Technical support</option>
+                <option value="Novyra Beta testing">Novyra Beta testing</option>
                 <option value="DAW compatibility">DAW compatibility</option>
                 <option value="Bug report">Bug report</option>
                 <option value="Feature inquiry">Feature inquiry</option>
@@ -3501,3 +3517,41 @@ export function renderCommunityRoadmap() {
 }
 
 export function renderProductSonavyr(){return shell({title:"Sonavyr — Vocal Tuning · Coming Soon | StudioZIO",description:"Two vocal tuning engines: expressive Natural correction and low-latency Synthetic hard tune. Hear the demos. Sonavyr is coming soon for macOS.",canonical:`${HUB_ORIGIN}/products/sonavyr/`,current:"products",scripts:`<link rel="stylesheet" href="/assets/sonavyr.css"><script type="module" src="/assets/sonavyr-demo.js"></script><script src="/assets/sonavyr-video.js" defer></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,content:sonavyrContent(earlyAccessSignup('sonavyr', 'Sign up for our newsletter so you don’t miss this release.'))});}
+
+const novyraJsonLd = () => {
+  const product = getProduct('novyra');
+  return jsonLdBlock([
+    organizationNode,
+    {
+      '@type': 'SoftwareApplication',
+      '@id': `${HUB_ORIGIN}/products/novyra/#software`,
+      name: product.name,
+      url: `${HUB_ORIGIN}${product.detailsUrl}`,
+      description: product.description,
+      operatingSystem: product.platform,
+      applicationCategory: 'MultimediaApplication',
+      softwareVersion: product.version,
+      publisher: { '@id': ORGANIZATION_ID }
+    }
+  ]);
+};
+
+export function renderProductNovyra() {
+  return shell({
+    title: 'Novyra — Dual-Cycle Collapse Synth · Beta | StudioZIO',
+    description:
+      'Dual-cycle collapse wavetable synthesizer for macOS 11+ Universal in AU, VST3, AAX and Standalone. Open Beta v0.1.0 with spectral collapse and studio FX.',
+    canonical: `${HUB_ORIGIN}/products/novyra/`,
+    current: 'products',
+    socialImage: '/assets/og/og-novyra.png',
+    socialImageAlt: 'StudioZIO Novyra — dual-cycle collapse wavetable synthesizer for macOS',
+    jsonLd: novyraJsonLd(),
+    scripts: `<link rel="stylesheet" href="/assets/novyra-icon.css"><link rel="stylesheet" href="/assets/novyra.css"><script type="module" src="/assets/novyra-icon.js"></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
+    content: novyraContent(
+      earlyAccessSignup(
+        'novyra',
+        'Join StudioZIO Early Access for Novyra Beta updates, new macOS builds and release announcements.'
+      )
+    )
+  });
+}

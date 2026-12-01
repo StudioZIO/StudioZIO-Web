@@ -21,6 +21,7 @@ import {
   renderContact,
   renderHome,
   renderProductSonavyr,
+  renderProductNovyra,
   renderNotFound,
   renderNote,
   renderNotes,
@@ -380,8 +381,9 @@ export function validateSource() {
   const privacy = renderPrivacy();
   const earlyAccess = EARLY_ACCESS_ENABLED ? renderEarlyAccess() : null;
   const policyPages = [privacy, ...(earlyAccess ? [earlyAccess] : [])];
-  const pages = [renderProductSonavyr(), home, catalog, everythingPage, inflatorPage, maximizerPage, compressorPage, deEsserPage, contact, notesIndex, ...notePages, press, community, ...communityPages, search, ...policyPages, notFound];
-  const indexablePages = [renderProductSonavyr(), home, catalog, everythingPage, inflatorPage, maximizerPage, compressorPage, deEsserPage, contact, notesIndex, ...notePages, press, community, ...communityPages, search, ...policyPages];
+  const novyraPage = renderProductNovyra();
+  const pages = [renderProductSonavyr(), novyraPage, home, catalog, everythingPage, inflatorPage, maximizerPage, compressorPage, deEsserPage, contact, notesIndex, ...notePages, press, community, ...communityPages, search, ...policyPages, notFound];
+  const indexablePages = [renderProductSonavyr(), novyraPage, home, catalog, everythingPage, inflatorPage, maximizerPage, compressorPage, deEsserPage, contact, notesIndex, ...notePages, press, community, ...communityPages, search, ...policyPages];
 
   /* Every surface that collects data points at the privacy policy: the
      footer of every page, the contact form, the consent banner and the Early
@@ -815,8 +817,9 @@ export function validateSource() {
     }
   }
 
-  // Sonavyr belongs in the shared catalogue cards, not a separate spotlight.
+  // Sonavyr and Novyra belong in the shared catalogue cards on Hub and Products.
   if (home.includes('sonavyr-spotlight') || home.includes('id="chroma-preview"') || !home.includes('sonavyr-card-visual') || !home.includes('/products/sonavyr/') || (home.match(/class="lens-note"/g)||[]).length!==12) throw new Error('Sonavyr homepage card contract drift');
+  if (!home.includes('novyra-card-visual') || !home.includes('/products/novyra/') || !catalog.includes('novyra-card-visual') || !catalog.includes('/products/novyra/')) throw new Error('Novyra hub/products card contract drift');
 
   /* The listener and the cards travel together, in both directions. The script
      does nothing on its own, so a page that loads it without a card pays for it

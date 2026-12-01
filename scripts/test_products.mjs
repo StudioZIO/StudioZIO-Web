@@ -4,7 +4,7 @@ import { catalogProducts as products } from '../src/catalog.mjs';
 import { notes } from '../src/notes.mjs';
 
 const origin = 'https://www.studiozio.tech';
-const paths = ['index.html', 'products/index.html', 'products/sonavyr/index.html', 'contact/index.html', 'notes/index.html', 'notes/expected-true-peak/index.html', 'press/index.html', '404.html', 'sitemap.xml', 'feed.xml'];
+const paths = ['index.html', 'products/index.html', 'products/sonavyr/index.html', 'products/novyra/index.html', 'contact/index.html', 'notes/index.html', 'notes/expected-true-peak/index.html', 'press/index.html', '404.html', 'sitemap.xml', 'feed.xml'];
 const baseline = {
   files: Object.fromEntries(paths.map(path => [path, readFileSync(new URL(`../dist/${path}`, import.meta.url), 'utf8')])),
   hosting: JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
@@ -23,6 +23,7 @@ function verify({ files, hosting }) {
      the regression this file exists to catch. */
   const expectedUrls = [
     '/products/sonavyr/',
+    '/products/novyra/',
     '/',
     '/products/',
     '/products/everything/',
@@ -106,7 +107,14 @@ function verify({ files, hosting }) {
       assert.match(cards[index], /class="mock-head"[\s\S]*Sonavyr[\s\S]*Notarized[\s\S]*class="mock-body sonavyr-card-visual"/);
       assert.ok(cards[index].indexOf('mock-head') < cards[index].indexOf('chroma-panel'));
     }
-    if (['mixrack','sonavyr'].includes(product.slug)) {
+    if (product.slug === 'novyra') {
+      assert.ok(cards[index].includes('AU · VST3 · AAX · Standalone'));
+      assert.ok(cards[index].includes('Universal'));
+      assert.ok(cards[index].includes('Open Beta · macOS only'));
+      assert.match(cards[index], /class="mock-head"[\s\S]*Novyra[\s\S]*Notarized[\s\S]*class="mock-body novyra-card-visual"/);
+      assert.ok(cards[index].includes('data-novyra-icon="card"'));
+    }
+    if (['mixrack','sonavyr','novyra'].includes(product.slug)) {
       for (const invented of ['offers', 'downloadUrl', 'datePublished']) assert.equal(entry.item[invented], undefined);
     }
   });
