@@ -258,4 +258,14 @@ export const sonavyr = Object.freeze({
   description: 'Two engines for vocal pitch correction: expressive Natural tuning and low-latency Synthetic hard tune.',
   detailsUrl: '/products/sonavyr/'
 });
-export const catalogProducts = Object.freeze([...products, sonavyr]);
+export const novyra = Object.freeze({
+  slug: 'novyra', name: 'StudioZIO Novyra', shortName: 'Novyra',
+  version: '0.1.0', platform: 'macOS',
+  architecture: 'Universal — Apple Silicon and Intel',
+  formats: Object.freeze(['Audio Unit (AU)', 'VST3', 'AAX', 'Standalone']),
+  compactFormats: 'AU / VST3 / AAX / Standalone',
+  availability: 'Open Beta · macOS only',
+  description: 'Dual-cycle collapse wavetable synthesizer: fuse two independent wavetables or analyzed audio takes into one living core with spectral collapse, anti-aliased filters, and studio FX.',
+  detailsUrl: '/products/novyra/'
+});
+export const catalogProducts = Object.freeze([...products, sonavyr, novyra]);
