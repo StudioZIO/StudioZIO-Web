@@ -1,0 +1,20 @@
+.vi { display: grid; gap: 0.6rem; width: 100%; }
+.vi-screen { display: block; width: 100%; height: auto; background: var(--background); border: 1px solid var(--hairline); border-radius: 8px; }
+.vi-layer { opacity: 0; transition: opacity 600ms var(--ease-out); }
+.vi-layer.is-active { opacity: 1; }
+.vi-frame { fill: none; stroke: var(--primary); stroke-width: 1; opacity: 0.38; transition: opacity 180ms linear; }
+.vi-frame.is-lit { stroke: var(--primary-text); stroke-width: 2.2; opacity: 1; }
+/* lavender means modulation, nothing else */
+.vi-mod-track { fill: none; stroke: #b4aafd; stroke-opacity: 0.35; stroke-width: 1.5; stroke-dasharray: 3 4; }
+.vi-mod-dot { fill: #b4aafd; }
+.vi-bar { fill: var(--primary); }
+.vi-bar--dim { opacity: 0.3; }
+.vi-window { fill: var(--primary); fill-opacity: 0.1; stroke: var(--primary-text); stroke-width: 1; }
+.vi-grain { fill: var(--primary-text); }
+.vi-loop { stroke: var(--muted-foreground); stroke-width: 1; stroke-dasharray: 4 4; }
+.vi-head { stroke: var(--foreground); stroke-width: 2; }
+.vi-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.vi-tab { cursor: pointer; padding: 0.5rem 0.25rem; color: var(--muted-foreground); background: var(--surface-raised);
+  border: 1px solid var(--border); border-radius: 6px; font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.vi-tab[aria-pressed="true"] { color: var(--foreground); border-color: var(--primary); }
+@media (prefers-reduced-motion: reduce) { .vi-layer, .vi-frame { transition: none; } }

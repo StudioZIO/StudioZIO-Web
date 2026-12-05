@@ -15,6 +15,7 @@ import {
   renderHome,
   renderProductSonavyr,
   renderProductNovyra,
+  renderProductVeyra,
   renderNotFound,
   renderNote,
   renderNotes,
@@ -63,6 +64,7 @@ await rm(outputRoot, { recursive: true, force: true });
 const routes = [
   { file: 'products/sonavyr/index.html', url: '/products/sonavyr/', render: renderProductSonavyr, indexable: true },
   { file: 'products/novyra/index.html', url: '/products/novyra/', render: renderProductNovyra, indexable: true },
+  { file: 'products/veyra/index.html', url: '/products/veyra/', render: renderProductVeyra, indexable: true },
   { file: 'index.html', url: '/', render: renderHome, indexable: true },
   { file: 'products/index.html', url: '/products/', render: renderProducts, indexable: true },
   { file: 'products/everything/index.html', url: '/products/everything/', render: renderProductEverything, indexable: true },
@@ -282,4 +284,4 @@ for (const file of [PRESS_KIT_FILE, SONAVYR_GUIDE_FILE]) {
 
 console.log(`Built ${outputs.size} HTML pages and a ${indexableUrls.length}-URL sitemap into dist/`);
 
-for (const name of ["sonavyr.css","sonavyr-video.js","sonavyr-demo.js","sonavyr-interest.js","sonavyr-measurement.js","chroma-lens.css","chroma-lens.js","novyra.css","novyra-icon.css","novyra-icon.js"]) await cp(resolve(projectRoot,"src",name),resolve(outputRoot,"assets",name));
+for (const name of ["sonavyr.css","sonavyr-video.js","sonavyr-demo.js","sonavyr-interest.js","sonavyr-measurement.js","chroma-lens.css","chroma-lens.js","novyra.css","novyra-icon.css","novyra-icon.js","veyra.css","veyra-icon.css","veyra-icon.js","veyra-skins.js"]) await cp(resolve(projectRoot,"src",name),resolve(outputRoot,"assets",name));

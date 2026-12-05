@@ -1,6 +1,8 @@
 import {sonavyrContent} from './sonavyr.mjs';
 import {chromaLens} from './chroma-lens.mjs';
 import {novyraContent} from './novyra.mjs';
+import {veyraContent} from './veyra.mjs';
+import {veyraEngineIcon} from './veyra-icon.mjs';
 import {novyraCollapseIcon} from './novyra-icon.mjs';
 import {
   getProduct,
@@ -794,7 +796,20 @@ function novyraMock() {
     </div>`;
 }
 
+function veyraMock() {
+  return `<div class="mock">
+      <div class="mock-head">
+        <span class="mock-title"><span class="dot"></span>Veyra</span>
+        <span class="chip-row">${formatChip('veyra')}${chip('Coming soon', 'flag')}</span>
+      </div>
+      <div class="mock-body veyra-card-visual">
+        ${veyraEngineIcon()}
+      </div>
+    </div>`;
+}
+
 const MOCKS = {
+  veyra: veyraMock,
   sonavyr: sonavyrMock,
   novyra: novyraMock,
   'mastering-suite': masteringSuiteMock,
@@ -1116,7 +1131,7 @@ export function renderHome() {
     canonical: `${HUB_ORIGIN}/`,
     current: 'hub',
     jsonLd: homeJsonLd(),
-    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script>`,
+    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script><link rel="stylesheet" href="/assets/veyra-icon.css"><script type="module" src="/assets/veyra-icon.js"></script>`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="hero-grid hero--stacked">
@@ -1159,7 +1174,7 @@ export function renderProducts() {
     canonical: `${HUB_ORIGIN}/products/`,
     current: 'products',
     jsonLd: productsJsonLd(),
-    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script>`,
+    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script><link rel="stylesheet" href="/assets/veyra-icon.css"><script type="module" src="/assets/veyra-icon.js"></script>`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="rise">
@@ -3553,5 +3568,27 @@ export function renderProductNovyra() {
         'Join StudioZIO Early Access for Novyra Beta updates, new macOS builds and release announcements.'
       )
     )
+  });
+}
+
+export function renderProductVeyra() {
+  const product = getProduct('veyra');
+  return shell({
+    title: 'Veyra — Hybrid Synth · Coming Soon | StudioZIO',
+    description: 'StudioZIO Veyra is coming soon for macOS: wavetable, granular and sample synthesis in AU, VST3, AAX and Standalone. Planned price $99.',
+    canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
+    current: 'products',
+    jsonLd: jsonLdBlock([organizationNode, {
+      '@type': 'SoftwareApplication',
+      '@id': `${HUB_ORIGIN}${product.detailsUrl}#software`,
+      name: product.name,
+      url: `${HUB_ORIGIN}${product.detailsUrl}`,
+      description: product.description,
+      operatingSystem: product.platform,
+      applicationCategory: 'MultimediaApplication',
+      publisher: { '@id': ORGANIZATION_ID }
+    }]),
+    scripts: `<link rel="stylesheet" href="/assets/veyra.css"><script type="module" src="/assets/veyra-skins.js"></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
+    content: veyraContent(earlyAccessSignup('veyra', 'Join StudioZIO Early Access for Veyra release announcements.'))
   });
 }
