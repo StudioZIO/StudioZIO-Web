@@ -1,0 +1,24 @@
+/* StudioZIO Veyra product page — layered on styles.css; no inline styles. */
+.vy-skins { margin: 2.5rem 0 0; }
+/* All shots share one grid cell, so they cross-fade in place instead of stacking down the page. */
+.vy-stage { display: grid; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-raised); }
+.vy-shot { grid-area: 1 / 1; display: block; width: 100%; height: auto; opacity: 0; visibility: hidden;
+  transition: opacity 600ms var(--ease-out), visibility 0s linear 600ms; }
+.vy-shot.is-active { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out), visibility 0s; }
+.vy-skin-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
+.vy-skin { cursor: pointer; text-align: left; padding: 0.75rem 1rem; color: var(--foreground);
+  background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; }
+.vy-skin[aria-pressed="true"] { border-color: var(--primary); background: var(--surface-overlay); }
+.vy-skin-name { display: block; font-family: var(--font-display); font-weight: 600; }
+.vy-skin-note { display: block; margin-top: 0.2rem; font: 500 0.7rem/1.4 var(--font-mono); color: var(--muted-foreground); }
+@media (max-width: 620px) { .vy-skin-row { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .vy-shot, .vy-shot.is-active { transition: none; } }
+.vy-soon { display: inline-block; margin: 1rem 0 0; padding: 0.7rem 1.25rem; border: 1px solid var(--primary); border-radius: 8px;
+  font: 700 clamp(1.5rem, 4vw, 2.25rem)/1 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--primary-text); }
+.vy-price { margin: 1rem 0 0; font: 500 1rem/1.4 var(--font-mono); color: var(--muted-foreground); }
+.vy-price strong { font-size: 1.5rem; color: var(--foreground); }
+.intro { max-width: 62ch; margin: 1.5rem 0; color: var(--muted-foreground); font-size: 1.15rem; }
+.vy-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1.25rem; margin-top: 2rem; }
+.vy-figure { margin: 0; }
+.vy-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 10px; }
+#specs .spec-grid { margin-top: 1.5rem; }

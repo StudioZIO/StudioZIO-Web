@@ -268,4 +268,13 @@ export const novyra = Object.freeze({
   description: 'Dual-cycle collapse wavetable synthesizer: fuse two independent wavetables or analyzed audio takes into one living core with spectral collapse, anti-aliased filters, and studio FX.',
   detailsUrl: '/products/novyra/'
 });
-export const catalogProducts = Object.freeze([...products, sonavyr, novyra]);
+export const veyra = Object.freeze({
+  slug: 'veyra', name: 'StudioZIO Veyra', shortName: 'Veyra',
+  platform: 'macOS', architecture: 'Universal — Apple Silicon and Intel',
+  formats: Object.freeze(['Audio Unit (AU)', 'VST3', 'AAX', 'Standalone']),
+  compactFormats: 'AU / VST3 / AAX / Standalone',
+  price: 'Planned price $99', availability: 'Coming soon',
+  description: 'Wavetable, granular and sample synthesizer with three main oscillators and a ten-module effects rack.',
+  detailsUrl: '/products/veyra/'
+});
+export const catalogProducts = Object.freeze([...products, sonavyr, novyra, veyra]);
