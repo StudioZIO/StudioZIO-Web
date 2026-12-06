@@ -1,4 +1,5 @@
 import { novyraCollapseIcon } from './novyra-icon.mjs';
+import { novyra } from './catalog.mjs';
 
 export function novyraContent(newsletter = '') {
   return `
@@ -116,13 +117,18 @@ export function novyraContent(newsletter = '') {
     <h2>Get Novyra 1.0.0 for macOS.</h2>
     <div class="nv-beta-grid">
       <article class="panel-card">
-        <h3>Novyra 1.0.0 for macOS</h3>
-        <p>Novyra 1.0.0 is packaged as a signed, notarized Universal macOS installer carrying AU, VST3, PACE-signed AAX, and Standalone, ready for real sessions in Logic Pro, Ableton Live, Pro Tools, Cubase, FL Studio, and REAPER.</p>
-        <p>To request the v1.0.0 installer, send a note through our <a href="/contact/">Contact page</a> with your <strong>DAW</strong>, <strong>macOS version</strong>, and <strong>Apple Silicon or Intel</strong> Mac model.</p>
+        <h3>Novyra ${novyra.version} for macOS</h3>
+        <p>Novyra ${novyra.version} is packaged as a signed, notarized Universal macOS installer carrying AU, VST3, PACE-signed AAX, and Standalone, ready for real sessions in Logic Pro, Ableton Live, Pro Tools, Cubase, FL Studio, and REAPER.</p>
+        <p>Free download: no account, no iLok, no email registration.</p>
         <div class="hero-actions">
-          <a href="/contact/" class="btn btn-primary">Request the installer</a>
+          <a class="btn btn-primary" href="${novyra.downloadUrl}"
+            data-event="download_click" data-ev-product="novyra" data-ev-version="${novyra.version}">Download for macOS</a>
           <a href="/products/" class="btn">Back to Products</a>
         </div>
+        <dl class="spec-grid mt-md">
+          <div><dt>Installer</dt><dd><code>${novyra.filename}</code></dd></div>
+          <div><dt>SHA-256</dt><dd class="sha">${novyra.sha256}</dd></div>
+        </dl>
       </article>
       <article class="panel-card">
         <h3>System requirements</h3>

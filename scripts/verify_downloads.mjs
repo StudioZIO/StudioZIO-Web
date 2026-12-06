@@ -4,7 +4,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
-import { products } from '../src/catalog.mjs';
+import { catalogProducts as products } from '../src/catalog.mjs';
 
 async function verifyDownloads() {
   let hasFailures = false;
