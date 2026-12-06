@@ -16,17 +16,17 @@
   var form = document.querySelector('.support-form');
   if (!form) return;
 
-  /* Visitors arriving from /products/novyra/ ("Request Beta access") land with
-     the Novyra Beta category pre-selected, while keeping /contact/ canonical. */
+  /* Visitors arriving from /products/novyra/ ("Request the installer") land with
+     the Novyra category pre-selected, while keeping /contact/ canonical. */
   try {
     if (document.referrer && new URL(document.referrer).pathname === '/products/novyra/') {
       var catEl = form.elements.category;
       var msgEl = form.elements.message;
-      if (catEl && catEl.querySelector('option[value="Novyra Beta testing"]')) {
-        catEl.value = 'Novyra Beta testing';
+      if (catEl && catEl.querySelector('option[value="Novyra"]')) {
+        catEl.value = 'Novyra';
       }
       if (msgEl && !msgEl.value) {
-        msgEl.placeholder = 'Share your macOS version, Apple Silicon or Intel Mac model, and DAW for Novyra 0.1.0 Beta access.';
+        msgEl.placeholder = 'Share your macOS version, Apple Silicon or Intel Mac model, and DAW to request the Novyra 1.0.0 installer.';
       }
     }
   } catch (e) {}

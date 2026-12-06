@@ -111,7 +111,7 @@ function verify({ files, hosting }) {
     if (product.slug === 'novyra') {
       assert.ok(cards[index].includes('AU · VST3 · AAX · Standalone'));
       assert.ok(cards[index].includes('Universal'));
-      assert.ok(cards[index].includes('Open Beta · macOS only'));
+      assert.ok(cards[index].includes('Version 1.0.0 · macOS'));
       assert.match(cards[index], /class="mock-head"[\s\S]*Novyra[\s\S]*Notarized[\s\S]*class="mock-body novyra-card-visual"/);
       assert.ok(cards[index].includes('data-novyra-icon="card"'));
     }

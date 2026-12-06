@@ -4,14 +4,14 @@ export function novyraContent(newsletter = '') {
   return `
 <section class="hero tech-grid">
   <div class="shell rise">
-    <p class="eyebrow">StudioZIO · Open Beta · v0.1.0 · Dual-Cycle Wavetable Synthesizer</p>
+    <p class="eyebrow">StudioZIO · v1.0.0 · Dual-Cycle Wavetable Synthesizer</p>
     <h1>Novyra</h1>
     <p class="lede">Two independent cycles, collapsed into one living core.</p>
     <p class="intro">Fuse two band-limited wavetables or analyzed audio takes through a phase-continuous collapse engine, with real-time spectral resynthesis, anti-aliased filters, and a five-stage studio FX rack.</p>
     <div class="hero-actions">
       <a href="#architecture" class="btn btn-primary">Explore the engine</a>
-      <a href="#beta" class="btn">Join the Beta</a>
-      <span class="chip chip--flag"><span class="dot" aria-hidden="true"></span>Only for macOS · 11+ Universal</span>
+      <a href="#get" class="btn">Get Novyra 1.0.0</a>
+      <span class="chip chip--flag"><span class="dot" aria-hidden="true"></span>macOS 11+ Universal</span>
       <span class="chip">AU · VST3 · AAX · Standalone</span>
     </div>
 
@@ -37,7 +37,7 @@ export function novyraContent(newsletter = '') {
             sizes="(min-width: 900px) 680px, calc(100vw - 3rem)"
             width="1440" height="998" decoding="async"
             alt="The StudioZIO Novyra synthesizer window showing Source A in cyan, Source B in lavender, the center 3D Dual-Cycle Collapse stage, filter, dual envelopes, LFO and modulation matrix, four performance macros, and keyboard.">
-          <figcaption class="caption">StudioZIO Novyra v0.1.0 interface — Source A, Source B, and the 3D real-output collapse stage.</figcaption>
+          <figcaption class="caption">StudioZIO Novyra interface — Source A, Source B, and the 3D real-output collapse stage.</figcaption>
         </figure>
       </div>
     </div>
@@ -80,11 +80,11 @@ export function novyraContent(newsletter = '') {
 <section class="section rise rise-1" id="specs">
   <div class="shell">
     <p class="eyebrow">Technical specifications</p>
-    <h2>What Novyra 0.1.0 ships with.</h2>
+    <h2>What Novyra 1.0.0 ships with.</h2>
     <dl class="spec-grid">
       <div>
         <dt>Platform</dt>
-        <dd>macOS 11.0 (Big Sur) or later — Universal Binary for Apple Silicon (arm64) and Intel (x86_64). No Windows or Linux builds are currently planned.</dd>
+        <dd>macOS 11.0 (Big Sur) or later — Universal Binary for Apple Silicon (arm64) and Intel (x86_64).</dd>
       </div>
       <div>
         <dt>Formats</dt>
@@ -110,24 +110,24 @@ export function novyraContent(newsletter = '') {
   </div>
 </section>
 
-<section class="section rise rise-1" id="beta">
+<section class="section rise rise-1" id="get">
   <div class="shell">
-    <p class="eyebrow">Open Beta · v0.1.0</p>
-    <h2>Help test Novyra on macOS.</h2>
+    <p class="eyebrow">Version 1.0.0</p>
+    <h2>Get Novyra 1.0.0 for macOS.</h2>
     <div class="nv-beta-grid">
       <article class="panel-card">
-        <h3>Looking for macOS Beta testers</h3>
-        <p>Novyra 0.1.0 is packaged as a signed, notarized Universal macOS installer carrying AU, VST3, PACE-signed AAX, and Standalone. We are looking for producers, sound designers, and mix engineers to test it in real sessions across Logic Pro, Ableton Live, Pro Tools, Cubase, FL Studio, and REAPER.</p>
-        <p>To request the v0.1.0 Beta installer, send a note through our <a href="/contact/">Contact page</a> with your <strong>DAW</strong>, <strong>macOS version</strong>, and <strong>Apple Silicon or Intel</strong> Mac model.</p>
+        <h3>Novyra 1.0.0 for macOS</h3>
+        <p>Novyra 1.0.0 is packaged as a signed, notarized Universal macOS installer carrying AU, VST3, PACE-signed AAX, and Standalone, ready for real sessions in Logic Pro, Ableton Live, Pro Tools, Cubase, FL Studio, and REAPER.</p>
+        <p>To request the v1.0.0 installer, send a note through our <a href="/contact/">Contact page</a> with your <strong>DAW</strong>, <strong>macOS version</strong>, and <strong>Apple Silicon or Intel</strong> Mac model.</p>
         <div class="hero-actions">
-          <a href="/contact/" class="btn btn-primary">Request Beta access</a>
+          <a href="/contact/" class="btn btn-primary">Request the installer</a>
           <a href="/products/" class="btn">Back to Products</a>
         </div>
       </article>
       <article class="panel-card">
         <h3>System requirements</h3>
         <ul class="nv-req-list">
-          <li><strong>Operating system:</strong> macOS 11.0 (Big Sur) or later (macOS only)</li>
+          <li><strong>Operating system:</strong> macOS 11.0 (Big Sur) or later</li>
           <li><strong>Architecture:</strong> Universal Binary — native Apple Silicon (arm64) and Intel (x86_64)</li>
           <li><strong>Formats:</strong> AU (<code>aumu Nvra Szio</code>), VST3, AAX (PACE-signed), Standalone</li>
           <li><strong>Installer:</strong> Developer ID signed &amp; Apple notarized <code>.pkg</code> with dedicated uninstaller</li>
@@ -142,11 +142,11 @@ export function novyraContent(newsletter = '') {
 <section class="section rise rise-1" id="faq">
   <div class="shell">
     <p class="eyebrow">Questions</p>
-    <h2>Before you install the Beta.</h2>
+    <h2>Before you install.</h2>
     <div class="faq">
       <details>
-        <summary>Is Novyra available outside macOS?</summary>
-        <p>No. Novyra is macOS only, supporting macOS 11.0 (Big Sur) and later as a native Universal Binary for Apple Silicon and Intel Macs. No Windows or Linux builds are currently planned.</p>
+        <summary>Which systems does Novyra 1.0.0 support?</summary>
+        <p>Novyra 1.0.0 is available for macOS 11.0 (Big Sur) and later as a native Universal Binary for Apple Silicon and Intel Macs.</p>
       </details>
       <details>
         <summary>What makes Dual-Cycle Collapse different from a standard wavetable crossfade?</summary>
