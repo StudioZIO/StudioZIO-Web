@@ -1797,7 +1797,7 @@ export function renderContact() {
               <label class="form-label" for="category">Category</label>
               <select id="category" name="category" class="field">
                 <option value="Technical support">Technical support</option>
-                <option value="Novyra Beta testing">Novyra Beta testing</option>
+                <option value="Novyra">Novyra</option>
                 <option value="DAW compatibility">DAW compatibility</option>
                 <option value="Bug report">Bug report</option>
                 <option value="Feature inquiry">Feature inquiry</option>
@@ -3553,9 +3553,9 @@ const novyraJsonLd = () => {
 
 export function renderProductNovyra() {
   return shell({
-    title: 'Novyra — Dual-Cycle Collapse Synth · Beta | StudioZIO',
+    title: 'Novyra 1.0.0 — Dual-Cycle Collapse Synth | StudioZIO',
     description:
-      'Dual-cycle collapse wavetable synthesizer for macOS 11+ Universal in AU, VST3, AAX and Standalone. Open Beta v0.1.0 with spectral collapse and studio FX.',
+      'Dual-cycle collapse wavetable synthesizer for macOS 11+ Universal in AU, VST3, AAX and Standalone. Version 1.0.0 with spectral collapse and studio FX.',
     canonical: `${HUB_ORIGIN}/products/novyra/`,
     current: 'products',
     socialImage: '/assets/og/og-novyra.png',
@@ -3565,7 +3565,7 @@ export function renderProductNovyra() {
     content: novyraContent(
       earlyAccessSignup(
         'novyra',
-        'Join StudioZIO Early Access for Novyra Beta updates, new macOS builds and release announcements.'
+        'Join StudioZIO Early Access for Novyra updates, new builds and release announcements.'
       )
     )
   });

@@ -260,11 +260,24 @@ export const sonavyr = Object.freeze({
 });
 export const novyra = Object.freeze({
   slug: 'novyra', name: 'StudioZIO Novyra', shortName: 'Novyra',
-  version: '0.1.0', platform: 'macOS',
+  version: '1.0.0', platform: 'macOS',
   architecture: 'Universal — Apple Silicon and Intel',
   formats: Object.freeze(['Audio Unit (AU)', 'VST3', 'AAX', 'Standalone']),
   compactFormats: 'AU / VST3 / AAX / Standalone',
-  availability: 'Open Beta · macOS only',
+  /* Published through the releases repository like every other installer;
+     values read back from the published asset (41,138,914 bytes) and checked
+     again by `npm run verify:downloads`. */
+  filename: 'StudioZIO-Novyra-1.0.0.pkg',
+  downloadUrl:
+    'https://github.com/StudioZIO/StudioZIO-Releases/releases/download/novyra-v1.0.0/StudioZIO-Novyra-1.0.0.pkg',
+  releaseUrl:
+    'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/novyra-v1.0.0',
+  sha256:
+    'ee9effda369cc188681a2ea2beed6e1e831834a03b8c84e6067c4e412b0278ef',
+  signing: 'Developer ID signed',
+  notarization: 'Apple notarized',
+  price: 'Free',
+  availability: 'Available now',
   description: 'Dual-cycle collapse wavetable synthesizer: fuse two independent wavetables or analyzed audio takes into one living core with spectral collapse, anti-aliased filters, and studio FX.',
   detailsUrl: '/products/novyra/'
 });
