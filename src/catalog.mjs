@@ -295,10 +295,12 @@ export const veyra = Object.freeze({
    at the bottom. Dates are each product's first public release in
    StudioZIO-Releases (Tempo Delay: its own repository's 4.0.1 RC1); MixRack
    and Everything count from their 29 Sep 2026 launch. Coming-soon products,
-   which have no release yet, follow the released ones, newest announcement
-   first. Only the order lives here; `products` keeps its own order for the
+   which have no release yet, lead the list, newest announcement first
+   (owner's call, 7 Dec 2026). Only the order lives here; `products` keeps its own order for the
    bundle page. */
 const CATALOG_ORDER = Object.freeze([
+  'veyra',           // coming soon
+  'sonavyr',         // coming soon
   'novyra',          // 2026-12-06
   'everything',      // 2026-09-29 launch
   'mixrack',         // 2026-09-29 launch
@@ -307,9 +309,7 @@ const CATALOG_ORDER = Object.freeze([
   'maximizer',       // 2026-09-14
   'inflator',        // 2026-09-13
   'mastering-suite', // 2026-08-26
-  'tempo-delay',     // 2026-08-07
-  'veyra',           // coming soon
-  'sonavyr'          // coming soon
+  'tempo-delay'      // 2026-08-07
 ]);
 const allCatalogProducts = [...products, sonavyr, novyra, veyra];
 if (allCatalogProducts.length !== CATALOG_ORDER.length) {
