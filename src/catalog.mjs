@@ -290,4 +290,35 @@ export const veyra = Object.freeze({
   description: 'Wavetable, granular and sample synthesizer with three main oscillators and a ten-module effects rack.',
   detailsUrl: '/products/veyra/'
 });
-export const catalogProducts = Object.freeze([...products, sonavyr, novyra, veyra]);
+/* Display order of the catalogue (home page, /products/ and the products
+   ItemList): newest release first, oldest last, so a new product never lands
+   at the bottom. Dates are each product's first public release in
+   StudioZIO-Releases (Tempo Delay: its own repository's 4.0.1 RC1); MixRack
+   and Everything count from their 29 Sep 2026 launch. Coming-soon products,
+   which have no release yet, lead the list, newest announcement first
+   (owner's call, 7 Dec 2026). Only the order lives here; `products` keeps its own order for the
+   bundle page. */
+const CATALOG_ORDER = Object.freeze([
+  'veyra',           // coming soon
+  'sonavyr',         // coming soon
+  'novyra',          // 2026-12-06
+  'everything',      // 2026-09-29 launch
+  'mixrack',         // 2026-09-29 launch
+  'de-esser',        // 2026-09-16
+  'compressor',      // 2026-09-15
+  'maximizer',       // 2026-09-14
+  'inflator',        // 2026-09-13
+  'mastering-suite', // 2026-08-26
+  'tempo-delay'      // 2026-08-07
+]);
+const allCatalogProducts = [...products, sonavyr, novyra, veyra];
+if (allCatalogProducts.length !== CATALOG_ORDER.length) {
+  throw new Error('CATALOG_ORDER must list every catalogue product exactly once');
+}
+export const catalogProducts = Object.freeze(
+  CATALOG_ORDER.map((slug) => {
+    const product = allCatalogProducts.find((candidate) => candidate.slug === slug);
+    if (!product) throw new Error(`CATALOG_ORDER names an unknown product: ${slug}`);
+    return product;
+  })
+);
