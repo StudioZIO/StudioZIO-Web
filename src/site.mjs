@@ -167,9 +167,11 @@ function youtubeLink() {
 }
 
 function kvrLink(url, label) {
+  const short = label.includes('Mastering') ? 'KVR·MS' : label.includes('Tempo') ? 'KVR·TD' : 'KVR';
+  const width = short.length > 3 ? 62 : 42;
   return `<a class="kvr-link" href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${label} — KVR Audio" title="${label} — KVR Audio">
-        <svg viewBox="0 0 42 22" aria-hidden="true">
-          <text x="1" y="16" fill="currentColor" font-family="monospace" font-size="13" font-weight="700" letter-spacing="1">KVR</text>
+        <svg viewBox="0 0 ${width} 22" aria-hidden="true">
+          <text x="2" y="16" fill="currentColor" font-family="monospace" font-size="12" font-weight="700" letter-spacing="0.5">${short}</text>
         </svg>
       </a>`;
 }
@@ -1137,7 +1139,7 @@ export function renderHome() {
       <div class="shell">
         <div class="hero-grid hero--stacked">
           <div class="rise">
-            <p class="eyebrow">Plug-ins for macOS</p>
+            <p class="eyebrow">Plug-ins for macOS &amp; Windows</p>
             <h1>Tools that behave like <span class="accent">hardware you trust.</span></h1>
             <p class="lede">Every plug-in speaks the same interface language. Everything you touch moves, meters and reports the value it is actually applying.</p>
           </div>
@@ -1149,7 +1151,7 @@ export function renderHome() {
         <div class="section-head">
           <p class="eyebrow">Catalog</p>
           <h2 id="catalog-title">The instruments</h2>
-          <p class="lede">Each free plug-in here ships as a signed, notarized macOS installer with no account and no registration. The cards say what is available now and what is still coming.</p>
+          <p class="lede">Each free plug-in here ships as a signed, notarized macOS installer (with signed Windows installers available on select products) — no account and no registration. The cards say what is available now and what is still coming.</p>
           <p><a href="/products/">Explore all StudioZIO products</a></p>
         </div>
         <div class="card-grid card-grid--2">${catalogProducts.map(productCard).join('')}</div>
@@ -1180,8 +1182,8 @@ export function renderProducts() {
       <div class="shell">
         <div class="rise">
           <p class="eyebrow">StudioZIO software</p>
-          <h1>Audio plugins for macOS</h1>
-          <p class="lede">Each product's formats, Mac compatibility and release state. Available now or still coming, the card says which.</p>
+          <h1>Audio plugins for macOS &amp; Windows</h1>
+          <p class="lede">Each product's formats, platform compatibility and release state. Available now or still coming, the card says which.</p>
         </div>
       </div>
     </section>
@@ -1261,7 +1263,7 @@ export function renderProductInflator() {
       <div class="shell">
         <div class="panel-float download-row">
           <div>
-            <p class="eyebrow">Official macOS installer</p>
+            <p class="eyebrow">${product.windows ? 'Official installers' : 'Official macOS installer'}</p>
             <h2 id="download-title">Inflator ${escapeHtml(product.version)}</h2>
             <p class="lede">Version ${escapeHtml(product.version)} · ${formatList(product.formats)}</p>
             <div class="chip-row mt-sm">
@@ -1276,7 +1278,7 @@ export function renderProductInflator() {
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
           <div><dt>Installer</dt><dd><code>${escapeHtml(product.filename)}</code></dd></div>
-          <div><dt>Platform</dt><dd>${escapeHtml(product.platform)}</dd></div>
+          <div><dt>Platform</dt><dd>${product.windows ? `${escapeHtml(product.platform)} &amp; Windows` : escapeHtml(product.platform)}</dd></div>
           <div><dt>SHA-256</dt><dd class="sha">${escapeHtml(product.sha256)}</dd></div>
         </dl>
       </div>
@@ -1510,7 +1512,7 @@ export function renderProductCompressor() {
       <div class="shell">
         <div class="panel-float download-row">
           <div>
-            <p class="eyebrow">Official macOS installer</p>
+            <p class="eyebrow">${product.windows ? 'Official installers' : 'Official macOS installer'}</p>
             <h2 id="download-title">Compressor ${escapeHtml(product.version)}</h2>
             <p class="lede">Version ${escapeHtml(product.version)} · ${formatList(product.formats)}</p>
             <div class="chip-row mt-sm">
@@ -1525,7 +1527,7 @@ export function renderProductCompressor() {
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
           <div><dt>Installer</dt><dd><code>${escapeHtml(product.filename)}</code></dd></div>
-          <div><dt>Platform</dt><dd>${escapeHtml(product.platform)}</dd></div>
+          <div><dt>Platform</dt><dd>${product.windows ? `${escapeHtml(product.platform)} &amp; Windows` : escapeHtml(product.platform)}</dd></div>
           <div><dt>Latency</dt><dd>64 samples, in either mode.</dd></div>
           <div><dt>SHA-256</dt><dd class="sha">${escapeHtml(product.sha256)}</dd></div>
         </dl>
@@ -1732,7 +1734,7 @@ export function renderProductDeEsser() {
       <div class="shell">
         <div class="panel-float download-row">
           <div>
-            <p class="eyebrow">Official macOS installer</p>
+            <p class="eyebrow">${product.windows ? 'Official installers' : 'Official macOS installer'}</p>
             <h2 id="install-title">De-Esser ${escapeHtml(product.version)}</h2>
             <p class="lede">Version ${escapeHtml(product.version)} &middot; ${formatList(product.formats)}</p>
             <div class="chip-row mt-sm">
@@ -1747,7 +1749,7 @@ export function renderProductDeEsser() {
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
           <div><dt>Installer</dt><dd><code>${escapeHtml(product.filename)}</code></dd></div>
-          <div><dt>Platform</dt><dd>${escapeHtml(product.platform)}</dd></div>
+          <div><dt>Platform</dt><dd>${product.windows ? `${escapeHtml(product.platform)} &amp; Windows` : escapeHtml(product.platform)}</dd></div>
           <div><dt>Latency</dt><dd>0 samples, in either mode.</dd></div>
           <div><dt>SHA-256</dt><dd class="sha">${escapeHtml(product.sha256)}</dd></div>
         </dl>
@@ -3245,7 +3247,7 @@ export function renderCommunityCompatibility() {
           <article class="panel product-spec-card">
             <div class="product-spec-head">
               <h3>MixRack</h3>
-              <span class="chip">Available now</span>
+              <span class="chip">v1.0.0</span>
             </div>
             <dl class="spec-grid">
               <div>
@@ -3254,10 +3256,10 @@ export function renderCommunityCompatibility() {
               </div>
               <div>
                 <dt>Platform</dt>
-                <dd>macOS</dd>
+                <dd>macOS (Universal)</dd>
               </div>
               <div>
-                <dt>Planned formats</dt>
+                <dt>Formats</dt>
                 <dd>AU &middot; VST3 &middot; AAX &middot; Standalone</dd>
               </div>
               <div class="spec-span">
@@ -3505,6 +3507,34 @@ export function renderCommunityRoadmap() {
             </div>
             <p>AAX formats are now publicly available and validated in Pro Tools.</p>
           </article>
+          <article class="panel roadmap-card">
+            <div class="roadmap-card-head">
+              <h3>StudioZIO MixRack 1.0.0</h3>
+              ${chip('Shipped')}
+            </div>
+            <p>Modular mixing environment for macOS (Universal) in AU, VST3, AAX and Standalone formats.</p>
+          </article>
+          <article class="panel roadmap-card">
+            <div class="roadmap-card-head">
+              <h3>StudioZIO Everything 1.0.3</h3>
+              ${chip('Shipped')}
+            </div>
+            <p>Single installer bundle shipping seven StudioZIO macOS plug-ins together with one checksum.</p>
+          </article>
+          <article class="panel roadmap-card">
+            <div class="roadmap-card-head">
+              <h3>Single-module processors</h3>
+              ${chip('Shipped')}
+            </div>
+            <p>Inflator 1.0.0, Maximizer 1.0.3, Compressor 1.0.0 and De-Esser 1.0.0 for macOS (Universal), with signed Windows installers available for Inflator, Compressor and De-Esser.</p>
+          </article>
+          <article class="panel roadmap-card">
+            <div class="roadmap-card-head">
+              <h3>StudioZIO Novyra 1.0.0</h3>
+              ${chip('Shipped')}
+            </div>
+            <p>Dual-cycle collapse wavetable synthesizer for macOS 11+ (Universal) in AU, VST3, AAX and Standalone.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -3517,10 +3547,17 @@ export function renderCommunityRoadmap() {
         <div class="card-grid card-grid--2">
           <article class="panel roadmap-card">
             <div class="roadmap-card-head">
-              <h3>StudioZIO MixRack</h3>
+              <h3>StudioZIO Sonavyr</h3>
               ${chip('In Development')}
             </div>
-            <p>A new StudioZIO mixing environment for macOS in Audio Unit, VST3, AAX and Standalone formats, Universal for Apple Silicon and Intel. Releasing on 29 September 2026.</p>
+            <p>Dual-engine vocal pitch correction (Natural and Synthetic) for macOS in AU, VST3, AAX and Standalone.</p>
+          </article>
+          <article class="panel roadmap-card">
+            <div class="roadmap-card-head">
+              <h3>StudioZIO Veyra</h3>
+              ${chip('In Development')}
+            </div>
+            <p>Wavetable, granular and sample synthesizer with three main oscillators and a ten-module effects rack for macOS 11+ Universal.</p>
           </article>
         </div>
       </div>

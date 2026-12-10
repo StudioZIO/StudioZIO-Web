@@ -15,6 +15,6 @@
 .vi-head { stroke: var(--foreground); stroke-width: 2; }
 .vi-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
 .vi-tab { cursor: pointer; padding: 0.5rem 0.25rem; color: var(--muted-foreground); background: var(--surface-raised);
-  border: 1px solid var(--border); border-radius: 6px; font: 500 0.68rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  border: 1px solid var(--border); border-radius: 6px; font: 500 0.6875rem/1 var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; }
 .vi-tab[aria-pressed="true"] { color: var(--foreground); border-color: var(--primary); }
 @media (prefers-reduced-motion: reduce) { .vi-layer, .vi-frame { transition: none; } }
