@@ -638,7 +638,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   justify-content: space-between;
   gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.5312rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -657,7 +657,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .rail .st .k {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.4688rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -667,7 +667,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 }
 .rail .st .v {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.6562rem;
   color: var(--foreground);
   white-space: nowrap;
   overflow: hidden;
@@ -706,7 +706,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   border: 1px dashed var(--hairline);
   border-radius: 5px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.4688rem;
   letter-spacing: 0.14em;
   color: var(--muted-foreground);
 }
@@ -721,7 +721,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   align-content: center;
   min-width: 0;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.5312rem;
   line-height: 1.25;
   color: var(--foreground);
   text-align: left;
@@ -782,7 +782,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   justify-content: space-between;
   gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.5312rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -866,7 +866,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   justify-content: space-between;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.5312rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -898,7 +898,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   justify-content: space-between;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.5312rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -921,7 +921,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   grid-auto-columns: 1fr;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.4688rem;
   color: var(--muted-foreground);
   text-align: center;
 }
