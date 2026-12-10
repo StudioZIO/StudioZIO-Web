@@ -2902,9 +2902,9 @@ export function renderPress() {
         <dl class="spec-grid">
           <div><dt>Developer</dt><dd>One person, not a company. Credit: Mert Erkan.</dd></div>
           <div><dt>Price</dt><dd>The released plug-ins are free permanently. Not a trial, not time-limited, not feature-locked, not a reduced version of a paid tier.</dd></div>
-          <div><dt>Signing</dt><dd>Developer ID signed and Apple notarised, so there is no Gatekeeper warning.</dd></div>
+          <div><dt>Signing</dt><dd>macOS installers are Developer ID signed and Apple notarised, so there is no Gatekeeper warning. Windows installers are Authenticode signed.</dd></div>
           <div><dt>Registration</dt><dd>The free plug-ins need no account, no iLok and no email registration at any point.</dd></div>
-          <div><dt>Platform</dt><dd>macOS only. No build exists for any other platform and none is planned.</dd></div>
+          <div><dt>Platform</dt><dd>Every released product runs on macOS. Some products already have a signed Windows installer; Windows versions of the rest are planned for 2027. No Linux build is planned.</dd></div>
           <div><dt>Compatibility</dt><dd>Mac architecture and minimum macOS requirements vary by product. Check the <a href="/products/">product catalogue</a> before downloading.</dd></div>
           <div><dt>Pro Tools</dt><dd>Every released product ships an AAX build, validated in Pro Tools. The history of this development path is available in <a href="/notes/where-aax-support-stands/">a technical note</a>.</dd></div>
         </dl>
@@ -3430,12 +3430,12 @@ export function renderCommunityKnownIssues() {
 
           <article class="panel issue-card">
             <div class="issue-card-head">
-              <h3>macOS-only platform support</h3>
+              <h3>Platform support</h3>
               <div class="chip-row">
                 ${chip('Unsupported Configuration')}
               </div>
             </div>
-            <p>Current StudioZIO software targets macOS. No Windows or Linux builds are currently planned.</p>
+            <p>Every released StudioZIO product runs on macOS. Some products already have a signed Windows installer; Windows versions of the rest are planned for 2027. Each product page shows what is available. Linux builds are not currently planned.</p>
           </article>
 
           <article class="panel issue-card">
@@ -3531,9 +3531,10 @@ export function renderCommunityRoadmap() {
         <div class="section-head">
           <h2 id="scope-title">Current platform scope</h2>
         </div>
-        <p>Current StudioZIO releases target macOS.</p>
+        <p>Every released StudioZIO product runs on macOS.</p>
         <p class="mt-sm">Tempo Delay is Apple Silicon only.</p>
-        <p class="mt-sm">Windows and Linux builds are not currently planned.</p>
+        <p class="mt-sm">Some products already have a signed Windows installer; Windows versions of the rest are planned for 2027.</p>
+        <p class="mt-sm">Linux builds are not currently planned.</p>
         <div class="hero-actions mt-md">
           <a class="btn btn-primary" href="https://github.com/StudioZIO/StudioZIO-Releases">Track releases on GitHub</a>
         </div>

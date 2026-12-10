@@ -653,8 +653,8 @@ export function validateSource() {
      Windows" button itself, working for a catalogued Windows asset and
      disabled ("Planned for 2027") for every other product. */
   const APPROVED_WINDOWS_STATEMENTS = [
-    'No Windows or Linux builds are currently planned',
-    'Windows and Linux builds are not currently planned',
+    'Some products already have a signed Windows installer; Windows versions of the rest are planned for 2027.',
+    'Windows installers are Authenticode signed.',
   ];
   const windowsProducts = catalogProducts.filter((product) => product.windows);
   if (windowsProducts.length === 0) {

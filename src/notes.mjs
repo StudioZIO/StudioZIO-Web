@@ -388,7 +388,7 @@ export const notes = Object.freeze([
       Object.freeze({
         h: 'Naming the limits',
         p: Object.freeze([
-          'macOS only. There is no build for any other platform and no timeline for one. If that is a problem, it is better to find out here than after a download.',
+          'macOS first. Some products already have a signed Windows installer; Windows versions of the rest are planned for 2027. There is no Linux build. If that is a problem, it is better to find out here than after a download.',
           'Mastering Suite is Universal (Apple Silicon and Intel). Tempo Delay is Apple Silicon (arm64) only.',
           'Stating these plainly costs some downloads. It costs fewer than a bad first five minutes does, and a free plug-in has nothing to sell except whether you trust what it tells you.'
         ])
