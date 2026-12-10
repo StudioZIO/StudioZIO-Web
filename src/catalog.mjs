@@ -158,7 +158,23 @@ export const products = Object.freeze([
     availability: 'Available now',
     description:
       'One focused harmonic-enhancement stage: dial in Amount, trim gain going in and coming out, and compare instantly with Engaged.',
-    detailsUrl: '/products/inflator/'
+    detailsUrl: '/products/inflator/',
+    /* The Windows installer, a separate release asset with its own tag. The
+       values were read back from the published file (HTTP 200, bytes,
+       SHA-256) on 2026-12-10, and scripts/verify_downloads.mjs re-reads them. */
+    windows: Object.freeze({
+      version: '1.0.0',
+      platform: 'Windows 10 or later, 64-bit (x64)',
+      formats: Object.freeze(['VST3', 'AAX', 'Standalone']),
+      filename: 'StudioZIO-Inflator-1.0.0-Windows-x64.exe',
+      downloadUrl:
+        'https://github.com/StudioZIO/StudioZIO-Releases/releases/download/inflator-v1.0.0-windows/StudioZIO-Inflator-1.0.0-Windows-x64.exe',
+      releaseUrl:
+        'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/inflator-v1.0.0-windows',
+      sha256:
+        '9593a5d53224bd967066b55f5d9fa74c57ed21ddc27da988b897f60f5a2e1383',
+      signing: 'Authenticode signed'
+    })
   }),
   /* The second hub-native single-module product, and it takes Inflator's shape
      exactly: a hub route for detailsUrl, no external origin, and the full set of
@@ -211,7 +227,23 @@ export const products = Object.freeze([
     availability: 'Available now',
     description:
       'Two compression modes behind one control: Adaptive for fast transparent work, Glue for slower cohesion, with the reduction on its own meter.',
-    detailsUrl: '/products/compressor/'
+    detailsUrl: '/products/compressor/',
+    /* The Windows installer, a separate release asset with its own tag. The
+       values were read back from the published file (HTTP 200, bytes,
+       SHA-256) on 2026-12-10, and scripts/verify_downloads.mjs re-reads them. */
+    windows: Object.freeze({
+      version: '1.0.0',
+      platform: 'Windows 10 or later, 64-bit (x64)',
+      formats: Object.freeze(['VST3', 'AAX', 'Standalone']),
+      filename: 'StudioZIO-Compressor-1.0.0-Windows-x64.exe',
+      downloadUrl:
+        'https://github.com/StudioZIO/StudioZIO-Releases/releases/download/compressor-v1.0.0-windows/StudioZIO-Compressor-1.0.0-Windows-x64.exe',
+      releaseUrl:
+        'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/compressor-v1.0.0-windows',
+      sha256:
+        '86515462cf0823851346503b4d4db7b1bc965e33c192b24a7d9998dce4ff3474',
+      signing: 'Authenticode signed'
+    })
   }),
   Object.freeze({
     slug: 'de-esser',
@@ -235,7 +267,23 @@ export const products = Object.freeze([
     availability: 'Available now',
     description:
       'Two de-essing modes behind one control: Natural for a dynamic bell that targets the sibilance, Control for split-band reduction above 5 kHz, with the gain reduction on its own meter.',
-    detailsUrl: '/products/de-esser/'
+    detailsUrl: '/products/de-esser/',
+    /* The Windows installer, a separate release asset with its own tag. The
+       values were read back from the published file (HTTP 200, bytes,
+       SHA-256) on 2026-12-10, and scripts/verify_downloads.mjs re-reads them. */
+    windows: Object.freeze({
+      version: '1.0.0',
+      platform: 'Windows 10 or later, 64-bit (x64)',
+      formats: Object.freeze(['VST3', 'AAX', 'Standalone']),
+      filename: 'StudioZIO-De-Esser-1.0.0-Windows-x64.exe',
+      downloadUrl:
+        'https://github.com/StudioZIO/StudioZIO-Releases/releases/download/deesser-v1.0.0-windows/StudioZIO-De-Esser-1.0.0-Windows-x64.exe',
+      releaseUrl:
+        'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/deesser-v1.0.0-windows',
+      sha256:
+        '16c0b07579edc0bf11913ad86e5dd18c8d050961ce6756edebeca23a7052cd0f',
+      signing: 'Authenticode signed'
+    })
   })
 ]);
 

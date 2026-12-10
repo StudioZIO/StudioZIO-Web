@@ -428,6 +428,29 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   box-shadow: var(--glow-primary);   /* ring + tight shadow, never a bloom */
 }
 .btn-primary:hover, .btn-primary:focus-visible { filter: brightness(1.1); border-color: var(--primary); }
+/* Windows download not published yet: the same button, greyed out and inert,
+   with its planned year directly underneath. */
+.win-planned { position: relative; display: inline-flex; }
+.win-planned .form-hint {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  right: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+/* Room for that note, so it never sits on the row below it or on the next
+   block when the buttons wrap. */
+.hero-actions:has(.win-planned),
+.actions:has(.win-planned) { row-gap: 2.25rem; padding-bottom: 1.6rem; }
+.btn-disabled,
+.btn-disabled:hover {
+  color: var(--muted-foreground);
+  border-color: var(--border);
+  opacity: 0.55;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 
 /* ---------- chips ------------------------------------------------------- */
 .chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }

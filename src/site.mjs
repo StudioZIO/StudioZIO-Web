@@ -14,6 +14,7 @@ import {
   TEMPO_DELAY_WEBSITE,
   ZIO_WEBSITE
 } from './catalog.mjs';
+import { windowsDownloadButton } from './windows-download.mjs';
 import { mediaSeconds } from './media.mjs';
 import { notes, notesNewestFirst, getNote } from './notes.mjs';
 import { createHash } from 'node:crypto';
@@ -1224,6 +1225,7 @@ export function renderProductInflator() {
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
             ${chip(product.price)}
             <span class="chip chip--bare chip--flag"><span class="dot" aria-hidden="true"></span>Notarized build</span>
           </div>
@@ -1269,6 +1271,7 @@ export function renderProductInflator() {
           <div class="actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
           </div>
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
@@ -1327,6 +1330,7 @@ export function renderProductMaximizer() {
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
             ${chip(product.price)}
             <span class="chip chip--bare chip--flag"><span class="dot" aria-hidden="true"></span>Notarized build</span>
           </div>
@@ -1393,6 +1397,7 @@ export function renderProductMaximizer() {
           <div class="actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
           </div>
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
@@ -1435,6 +1440,7 @@ export function renderProductCompressor() {
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
             ${chip(product.price)}
             <span class="chip chip--bare chip--flag"><span class="dot" aria-hidden="true"></span>Notarized build</span>
           </div>
@@ -1514,6 +1520,7 @@ export function renderProductCompressor() {
           <div class="actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
           </div>
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
@@ -1567,6 +1574,7 @@ export function renderProductEverything() {
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
             ${chip(product.price)}
             <span class="chip chip--bare chip--flag"><span class="dot" aria-hidden="true"></span>Notarized build</span>
           </div>
@@ -1631,6 +1639,7 @@ export function renderProductEverything() {
           <div class="actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
           </div>
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-lg">
@@ -1665,6 +1674,7 @@ export function renderProductDeEsser() {
           <div class="hero-actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
             ${chip(product.price)}
             <span class="chip chip--bare chip--flag"><span class="dot" aria-hidden="true"></span>Notarized build</span>
           </div>
@@ -1732,6 +1742,7 @@ export function renderProductDeEsser() {
           <div class="actions">
             <a class="btn btn-primary" href="${escapeHtml(product.downloadUrl)}"
               data-event="download_click" data-ev-product="${product.slug}" data-ev-version="${escapeHtml(product.version)}">Download for macOS</a>
+            ${windowsDownloadButton(product)}
           </div>
         </div>${earlyAccessSignup(product.slug)}
         <dl class="spec-grid mt-md">
