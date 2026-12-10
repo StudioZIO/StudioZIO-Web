@@ -5,6 +5,7 @@ import { mediaSeconds } from '../src/media.mjs';
 import {
   getProduct,
   products,
+  catalogProducts,
   MASTERING_SUITE_WEBSITE,
   MIXRACK_WEBSITE,
   RELEASE_REPOSITORY_URL,
@@ -647,13 +648,60 @@ export function validateSource() {
       throw new Error(`Unsupported public claim: ${forbiddenClaim}`);
     }
   }
+  /* Windows is a claim the site may make only where it is backed by a
+     published, signed installer: the only new wording is the "Download for
+     Windows" button itself, working for a catalogued Windows asset and
+     disabled ("Planned for 2027") for every other product. */
   const APPROVED_WINDOWS_STATEMENTS = [
     'No Windows or Linux builds are currently planned',
     'Windows and Linux builds are not currently planned',
   ];
+  const windowsProducts = catalogProducts.filter((product) => product.windows);
+  if (windowsProducts.length === 0) {
+    throw new Error('Expected at least one catalogued Windows installer');
+  }
+  for (const product of windowsProducts) {
+    const win = product.windows;
+    const stem = product.filename.replace(/\.pkg$/, '');
+    if (win.filename !== `${stem}-Windows-x64.exe`) {
+      throw new Error(`${product.name} Windows filename drift: ${win.filename}`);
+    }
+    if (!win.downloadUrl.startsWith(`${RELEASE_REPOSITORY_URL}/releases/download/`)) {
+      throw new Error(`${product.name} Windows download URL repository drift`);
+    }
+    if (!win.downloadUrl.endsWith(`/${win.filename}`)) {
+      throw new Error(`${product.name} Windows download URL filename drift`);
+    }
+    const downloadTag = win.downloadUrl.split('/releases/download/')[1]?.split('/')[0];
+    const releaseTag = win.releaseUrl.split('/releases/tag/')[1];
+    if (!downloadTag || downloadTag !== releaseTag || !downloadTag.endsWith('-windows')) {
+      throw new Error(`${product.name} Windows release tag mismatch`);
+    }
+    if (!/^[a-f0-9]{64}$/i.test(win.sha256)) {
+      throw new Error(`Invalid Windows checksum format for ${product.name}`);
+    }
+    if (win.signing !== 'Authenticode signed') {
+      throw new Error(`${product.name} Windows installer must be signed`);
+    }
+  }
+  const windowsDownloadUrls = windowsProducts.map((product) => product.windows.downloadUrl);
 
+  /* Every disabled Windows button must carry its planned year, and a working
+     one may only point at a catalogued Windows asset. */
   for (const page of pages) {
+    const disabled = (page.match(/<span class="btn btn-disabled" aria-disabled="true">Download for Windows<\/span><span class="form-hint">Planned for 2027<\/span>/g) || []).length;
+    const allDisabled = (page.match(/btn-disabled/g) || []).length;
+    if (disabled !== allDisabled) {
+      throw new Error('A disabled Windows button is missing its "Planned for 2027" note');
+    }
+    for (const href of page.match(/href="[^"]*Windows[^"]*"/g) || []) {
+      if (!windowsDownloadUrls.some((url) => href === `href="${url}"`)) {
+        throw new Error(`Windows link is not a catalogued installer: ${href}`);
+      }
+    }
     let sanitizedPage = page;
+    for (const url of windowsDownloadUrls) sanitizedPage = sanitizedPage.replaceAll(url, '');
+    sanitizedPage = sanitizedPage.replaceAll('>Download for Windows<', '');
     for (const statement of APPROVED_WINDOWS_STATEMENTS) {
       sanitizedPage = sanitizedPage.replaceAll(statement, '');
     }

@@ -9,7 +9,17 @@ import { catalogProducts as products } from '../src/catalog.mjs';
 async function verifyDownloads() {
   let hasFailures = false;
 
-  for (const product of products) {
+  /* Each product's macOS installer, followed by its Windows installer where
+     the catalogue lists one. Both go through the same fetch, size and SHA-256
+     comparison. */
+  const artifacts = products.flatMap((product) => [
+    product,
+    ...(product.windows
+      ? [{ ...product.windows, slug: product.slug, name: `${product.name} for Windows` }]
+      : [])
+  ]);
+
+  for (const product of artifacts) {
     if (!product.downloadUrl) {
       console.log(`SKIP ${product.name} — no direct catalog release artifact\n`);
       continue;

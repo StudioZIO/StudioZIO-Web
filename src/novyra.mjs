@@ -1,5 +1,6 @@
 import { novyraCollapseIcon } from './novyra-icon.mjs';
 import { novyra } from './catalog.mjs';
+import { windowsDownloadButton } from './windows-download.mjs';
 
 export function novyraContent(newsletter = '') {
   return `
@@ -123,6 +124,7 @@ export function novyraContent(newsletter = '') {
         <div class="hero-actions">
           <a class="btn btn-primary" href="${novyra.downloadUrl}"
             data-event="download_click" data-ev-product="novyra" data-ev-version="${novyra.version}">Download for macOS</a>
+          ${windowsDownloadButton(novyra)}
           <a href="/products/" class="btn">Back to Products</a>
         </div>
         <dl class="spec-grid mt-md">
