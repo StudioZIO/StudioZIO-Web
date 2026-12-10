@@ -655,6 +655,11 @@ export function validateSource() {
   const APPROVED_WINDOWS_STATEMENTS = [
     'Some products already have a signed Windows installer; Windows versions of the rest are planned for 2027.',
     'Windows installers are Authenticode signed.',
+    'Plug-ins for macOS &amp; Windows',
+    'Audio plugins for macOS &amp; Windows',
+    'Each free plug-in here ships as a signed, notarized macOS installer (with signed Windows installers available on select products) — no account and no registration. The cards say what is available now and what is still coming.',
+    'macOS &amp; Windows',
+    'Inflator 1.0.0, Maximizer 1.0.3, Compressor 1.0.0 and De-Esser 1.0.0 for macOS (Universal), with signed Windows installers available for Inflator, Compressor and De-Esser.',
   ];
   const windowsProducts = catalogProducts.filter((product) => product.windows);
   if (windowsProducts.length === 0) {
