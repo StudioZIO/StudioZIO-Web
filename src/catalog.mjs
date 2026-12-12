@@ -26,7 +26,7 @@ export const products = Object.freeze([
      bundle page is for. The installer is published through the releases
      repository first, and the hub points at it only once that release exists
      and its checksum has been read back from the published file: the values
-     below are the owner's measured values for the 1.0.3 asset, 169,176,439
+     below are the owner's measured values for the 1.0.3 asset, 169,176,802
      bytes, and must be read back from the published file before this goes
      live: `npm run verify:downloads` does exactly that. */
   Object.freeze({
@@ -52,7 +52,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/everything-v1.0.3',
     sha256:
-      '71b1f432463cc3659d2e810c7300282ac17b391cfd265c8eb461f80af08a1436',
+      'bbcbe2c952ea799fe47ac102ad2e65f09c15404a12480d73451e422056296e40',
     signing: 'Developer ID signed',
     notarization: 'Apple notarized',
     price: 'Free',
@@ -79,7 +79,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/mastering-suite-v2.1.1-install-fix-2026.09.11',
     sha256:
-      'b054098c4f6565e5e469efd41554425d468830a001c9d4c531e72ab8c50f4cf1',
+      '92ab00f7307ad1458d316beaca1eac0b4194df0494392c64c591e54e32812cff',
     signing: 'Developer ID signed',
     notarization: 'Apple notarized',
     price: 'Free',
@@ -105,7 +105,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/tempo-delay-v4.0.3',
     sha256:
-      '6ba310fadf4435a2929675035298b27da534d7215e2370c6b50075ab52d60330',
+      '966e033790497eb410230b75eb9365060a3acbeb00fd003a7e5eb16fccd98a16',
     availability: 'Available now',
     description:
       'Tempo-synced stereo delay with independent left and right timing, feedback shaping, and ping-pong spatial behavior.',
@@ -151,7 +151,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/inflator-v1.0.0',
     sha256:
-      'c138a979cb80bd04b755ab4c308a1b0dc8ccad518d6483076e2b8a3ba05fabde',
+      'e5366faba0a057941c8701ac1b91d9167e6c83519438d5e49573b5e4af9d31bb',
     signing: 'Developer ID signed',
     notarization: 'Apple notarized',
     price: 'Free',
@@ -196,7 +196,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/maximizer-v1.0.3',
     sha256:
-      'd589be77a2d72355a86a2bd2b7d5ea70dcd9d2b5871ec61c6960e5754abecc50',
+      'cbe3f7c076e5fffe807be14d462ac208dfcebbbccbdf8753184b2a2a525ea63f',
     signing: 'Developer ID signed',
     notarization: 'Apple notarized',
     price: 'Free',
@@ -220,7 +220,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/compressor-v1.0.0-clean-packaging-2026.09.16',
     sha256:
-      '96c9d4cccefc918ffef47b094464da901be742778b4fc6e97145ddcfa11d37bc',
+      '4e179204c3ab05de2890f9f56040fbb26b6f0e8e4cc7311f07f0e8c7733e3649',
     signing: 'Developer ID signed',
     notarization: 'Apple notarized',
     price: 'Free',
@@ -260,7 +260,7 @@ export const products = Object.freeze([
     releaseUrl:
       'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/deesser-v1.0.0',
     sha256:
-      '698a5c45dc530b97bd4fc3c9f6e401bf4cbb414a435ff1d4235f6afa66e661f2',
+      '1577b546739699bae459a1231af08ed3c53a248305c4ad0d61e4ee2de3c5a8b0',
     signing: 'Developer ID signed',
     notarization: 'Apple notarized',
     price: 'Free',
@@ -313,7 +313,7 @@ export const novyra = Object.freeze({
   formats: Object.freeze(['Audio Unit (AU)', 'VST3', 'AAX', 'Standalone']),
   compactFormats: 'AU / VST3 / AAX / Standalone',
   /* Published through the releases repository like every other installer;
-     values read back from the published asset (41,138,914 bytes) and checked
+     values read back from the published asset (41,139,131 bytes) and checked
      again by `npm run verify:downloads`. */
   filename: 'StudioZIO-Novyra-1.0.0.pkg',
   downloadUrl:
@@ -321,7 +321,7 @@ export const novyra = Object.freeze({
   releaseUrl:
     'https://github.com/StudioZIO/StudioZIO-Releases/releases/tag/novyra-v1.0.0',
   sha256:
-    'ee9effda369cc188681a2ea2beed6e1e831834a03b8c84e6067c4e412b0278ef',
+    'de78dbb4cd9bd64971112b1d38224108c96b0ff0d8563176fdcd7c6678a67170',
   signing: 'Developer ID signed',
   notarization: 'Apple notarized',
   price: 'Free',
