@@ -74,6 +74,10 @@ immutable for a year, so a changed font needs a new filename.
 visitor hovers over its link. `gtag.js` and `consent.js` wait for the page to
 be opened, so a prepared page that is never visited is not counted.
 
+`gtag.js` also requests Google's own script (about 196 KB), after the page has
+been painted, so that it does not compete with the first screen on a phone.
+`validate.mjs` fails if a page loads it directly.
+
 ## Sonavyr coming soon and interest counter
 
 Sonavyr is announced, not released. Until it has a public download, its card

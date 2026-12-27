@@ -3,11 +3,10 @@
 This is the second half of Google's standard snippet. Google ships it as an
 inline <script>, but the site is served under `default-src 'self'` with no
 'unsafe-inline', so the same code lives here and is loaded from the site
-origin. The loader itself stays in every page head as the literal
-<script async src="https://www.googletagmanager.com/gtag/js?id=..."></script>
-tag, which is what Google's own installation check looks for.
+origin. Google's loader is requested from the end of this file, once the page
+has been painted (see "Loading Google's script" below).
 
-This file runs synchronously in <head>, before the async loader, so the
+This file runs synchronously in <head>, before the loader exists, so the
 consent state is always established before the first measurement call. */
 window.dataLayer = window.dataLayer || [];
 function gtag() { dataLayer.push(arguments); }
@@ -156,3 +155,36 @@ if (studioZioDebug) STUDIOZIO_MEASUREMENT_CONFIG.debug_mode = true;
 if (studioZioInternal) STUDIOZIO_MEASUREMENT_CONFIG.traffic_type = 'internal';
 
 gtag('config', 'G-VL8Z542XMP', STUDIOZIO_MEASUREMENT_CONFIG);
+
+/* ---- Loading Google's script ---------------------------------------------
+
+   Google's script is about 196 KB, more than the rest of a page put together.
+   As an async tag in <head> it raced the first screen for the connection, and
+   on a phone the text could be left waiting behind it. It is requested once
+   the page has loaded and been painted instead. Nothing is lost by waiting:
+   every call above, and every event in the meantime, sits in dataLayer and is
+   replayed when the script arrives.
+
+   Two frames after `load` is the first moment the first screen is certain to
+   be up. The timers cover the cases where that moment never comes: a tab
+   opened in the background draws no frames, and a stalled image can hold
+   `load` back. A tap or key press loads it at once, so that a visitor who
+   leaves through a link straight away is still likely to be counted. */
+var googleTagRequested = false;
+function loadGoogleTag() {
+  if (googleTagRequested) return;
+  googleTagRequested = true;
+  var loader = document.createElement('script');
+  loader.async = true;
+  loader.src = 'https://www.googletagmanager.com/gtag/js?id=G-VL8Z542XMP';
+  document.head.appendChild(loader);
+}
+window.addEventListener('load', function () {
+  window.setTimeout(loadGoogleTag, 1000);
+  window.requestAnimationFrame(function () {
+    window.requestAnimationFrame(function () { window.setTimeout(loadGoogleTag, 0); });
+  });
+}, { once: true });
+window.setTimeout(loadGoogleTag, 5000);
+document.addEventListener('pointerdown', loadGoogleTag, { once: true, capture: true, passive: true });
+document.addEventListener('keydown', loadGoogleTag, { once: true, capture: true, passive: true });
