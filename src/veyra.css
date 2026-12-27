@@ -4,6 +4,8 @@
 .vy-stage { display: grid; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface-raised); }
 .vy-shot { grid-area: 1 / 1; display: block; width: 100%; height: auto; opacity: 0; visibility: hidden;
   transition: opacity 600ms var(--ease-out), visibility 0s linear 600ms; }
+/* The inactive skins stay out of the layout until veyra-skins.js brings them in after load. */
+.vy-shot[hidden] { display: none; }
 .vy-shot.is-active { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out), visibility 0s; }
 .vy-skin-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
 .vy-skin { cursor: pointer; text-align: left; padding: 0.75rem 1rem; color: var(--foreground);

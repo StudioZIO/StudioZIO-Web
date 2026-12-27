@@ -7,9 +7,18 @@ for (const root of document.querySelectorAll('[data-vy-skins]')) {
   const warm = (id) => {
     const shot = byId.get(id);
     if (!shot) return;
+    shot.hidden = false;
     if (shot.loading === 'lazy') shot.loading = 'eager';
     if (shot.decode) shot.decode().catch(() => {});
   };
+
+  /* The inactive skins are `hidden`, which keeps the browser from fetching
+     them alongside the first screen: `loading="lazy"` alone does not, because
+     they sit in the same grid cell as the visible one. They come in once the
+     page has loaded, so a switch still cross-fades at once. */
+  const warmAll = () => { for (const id of byId.keys()) warm(id); };
+  if (document.readyState === 'complete') warmAll();
+  else window.addEventListener('load', warmAll, { once: true });
 
   for (const button of buttons) {
     const id = button.dataset.vySkin;
