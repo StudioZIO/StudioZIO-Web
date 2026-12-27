@@ -763,17 +763,25 @@ export function validateSource() {
   // The Google tag has to be on every page, or the pages that lost it go
   // uncounted while the reports still look healthy. Assert all three parts:
   // the same-origin init, Google's loader with this property's measurement
-  // ID, and the consent banner that gates it in the opt-in regions.
+  // ID inside it, and the consent banner that gates it in the opt-in regions.
+  // The loader is requested by gtag.js after the first paint, so a literal
+  // loader tag in a page would bring back the race and count the visit twice.
+  const googleLoader = 'https://www.googletagmanager.com/gtag/js?id=G-VL8Z542XMP';
+  if (jsAsset('gtag.js').content.split(googleLoader).length !== 2) {
+    throw new Error(`gtag.js must request Google's loader exactly once: ${googleLoader}`);
+  }
   for (const [index, page] of pages.entries()) {
     for (const required of [
       `<script src="${jsAsset('gtag.js').url}" integrity="${jsAsset('gtag.js').integrity}"></script>`,
-      'https://www.googletagmanager.com/gtag/js?id=G-VL8Z542XMP',
       `<script src="${jsAsset('consent.js').url}" integrity="${jsAsset('consent.js').integrity}" defer></script>`,
       `<script src="${jsAsset('prefetch.js').url}" integrity="${jsAsset('prefetch.js').integrity}" defer></script>`
     ]) {
       if (!page.includes(required)) {
         throw new Error(`Google tag or core script missing on page ${index}: ${required}`);
       }
+    }
+    if (page.includes('googletagmanager.com/gtag/js')) {
+      throw new Error(`Page ${index} loads Google's script itself; gtag.js already does`);
     }
     // Every first-party stylesheet and script must carry a SHA-384 SRI hash.
     for (const tag of page.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) ?? []) {

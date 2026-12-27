@@ -66,18 +66,17 @@ function homebrewInstall(product) {
 }
 
 /* Google tag for the "Hub" data stream of the StudioZIO Analytics property.
-   Three files, in this order, because the site is served under
+   Two files, in this order, because the site is served under
    `default-src 'self'` with no 'unsafe-inline':
      1. gtag.js - Google's inline half, moved to a same-origin file. It runs
                   synchronously, so the Consent Mode defaults are established
-                  before the loader can send anything.
-     2. the googletagmanager loader - kept as the literal tag that Google's
-                  own installation check looks for.
-     3. consent.js - the banner, deferred so the footer it hangs the withdraw
+                  before anything can be sent, and it requests Google's own
+                  loader once the page has been painted.
+     2. consent.js - the banner, deferred so the footer it hangs the withdraw
                   control on already exists.
-   scripts/validate.mjs asserts all three on every page, so a page that ever
-   stops carrying the tag fails the build instead of shipping untracked. */
-const MEASUREMENT_ID = 'G-VL8Z542XMP';
+   scripts/validate.mjs asserts both on every page, and the loader inside
+   gtag.js, so a page that ever stops carrying the tag fails the build instead
+   of shipping untracked. */
 
 /* StudioZIO Early Access -- the pre-registration mailing list.
 
@@ -103,7 +102,6 @@ const EARLY_ACCESS_CONSENT_TEXT =
 export const PRIVACY_POLICY_DATE = '2026-12-27';
 const PRIVACY_CONTACT_EMAIL = 'studiozioplugins@gmail.com';
 const analytics = `${scriptTag('gtag.js', 'sync')}
-  <script async src="https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"></script>
   ${scriptTag('consent.js')}
   ${scriptTag('events.js')}
   ${scriptTag('header-search.js')}
@@ -1254,7 +1252,7 @@ export function renderProductInflator() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The Inflator window</h2>
         <img class="product-shot" src="/assets/media/inflator-ui.webp" width="480" height="384"
-          decoding="async"
+          decoding="async" fetchpriority="high"
           alt="The StudioZIO Inflator window: an Amount slider, Input and Output gain fields, the Engaged switch, and input/output level meters.">
       </div>
     </section>
@@ -1359,7 +1357,7 @@ export function renderProductMaximizer() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The Maximizer window</h2>
         <img class="product-shot" src="/assets/media/maximizer-ui.webp" width="480" height="533"
-          decoding="async"
+          decoding="async" fetchpriority="high"
           alt="The StudioZIO Maximizer window: Input Gain and Ceiling controls, the Engaged switch, and input sample peak, output true peak and gain-reduction meters.">
       </div>
     </section>
@@ -1469,7 +1467,7 @@ export function renderProductCompressor() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The Compressor window</h2>
         <img class="product-shot" src="/assets/media/compressor-ui.webp" width="558" height="419"
-          decoding="async"
+          decoding="async" fetchpriority="high"
           alt="The StudioZIO Compressor window: the Mode selector set to Glue, a single Compression control, the Engaged switch, and input, output and gain-reduction meters in dBFS and dB.">
       </div>
     </section>
@@ -1703,7 +1701,7 @@ export function renderProductDeEsser() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The De-Esser window</h2>
         <img class="product-shot" src="/assets/media/de-esser-ui.webp" width="500" height="380"
-          decoding="async"
+          decoding="async" fetchpriority="high"
           alt="The StudioZIO De-Esser window: the Mode selector offering Natural and Control, a single Amount slider, the Engaged switch, and input, output and gain-reduction meters in dBFS and dB.">
       </div>
     </section>
