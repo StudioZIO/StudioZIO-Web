@@ -165,11 +165,11 @@ gtag('config', 'G-VL8Z542XMP', STUDIOZIO_MEASUREMENT_CONFIG);
    every call above, and every event in the meantime, sits in dataLayer and is
    replayed when the script arrives.
 
-   Two frames after `load` is the first moment the first screen is certain to
-   be up. The timers cover the cases where that moment never comes: a tab
-   opened in the background draws no frames, and a stalled image can hold
-   `load` back. A tap or key press loads it at once, so that a visitor who
-   leaves through a link straight away is still likely to be counted. */
+   Half a second after `load`, not at `load`: the headline text fades in, and
+   on a fast connection it can still be on its way when `load` fires. The 5 s
+   timer covers a stalled image holding `load` back. A tap or key press loads
+   the script at once, so that a visitor who leaves through a link straight
+   away is still likely to be counted. */
 var googleTagRequested = false;
 function loadGoogleTag() {
   if (googleTagRequested) return;
@@ -179,12 +179,7 @@ function loadGoogleTag() {
   loader.src = 'https://www.googletagmanager.com/gtag/js?id=G-VL8Z542XMP';
   document.head.appendChild(loader);
 }
-window.addEventListener('load', function () {
-  window.setTimeout(loadGoogleTag, 1000);
-  window.requestAnimationFrame(function () {
-    window.requestAnimationFrame(function () { window.setTimeout(loadGoogleTag, 0); });
-  });
-}, { once: true });
+window.addEventListener('load', function () { window.setTimeout(loadGoogleTag, 500); }, { once: true });
 window.setTimeout(loadGoogleTag, 5000);
 document.addEventListener('pointerdown', loadGoogleTag, { once: true, capture: true, passive: true });
 document.addEventListener('keydown', loadGoogleTag, { once: true, capture: true, passive: true });
