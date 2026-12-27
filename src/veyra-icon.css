@@ -1,4 +1,4 @@
-.vi { display: grid; gap: 0.6rem; width: 100%; }
+.vi { display: grid; gap: 0.6rem; width: 100%; contain: layout style; }
 .vi-screen { display: block; width: 100%; height: auto; background: var(--background); border: 1px solid var(--hairline); border-radius: 8px; }
 .vi-layer { opacity: 0; transition: opacity 600ms var(--ease-out); }
 .vi-layer.is-active { opacity: 1; }
@@ -7,7 +7,7 @@
 /* lavender means modulation, nothing else */
 .vi-mod-track { fill: none; stroke: #b4aafd; stroke-opacity: 0.35; stroke-width: 1.5; stroke-dasharray: 3 4; }
 .vi-mod-dot { fill: #b4aafd; }
-.vi-bar { fill: var(--primary); }
+.vi-bar { fill: none; stroke: var(--primary); stroke-width: 2.4; }
 .vi-bar--dim { opacity: 0.3; }
 .vi-window { fill: var(--primary); fill-opacity: 0.1; stroke: var(--primary-text); stroke-width: 1; }
 .vi-grain { fill: var(--primary-text); }

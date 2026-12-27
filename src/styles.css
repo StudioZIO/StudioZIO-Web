@@ -594,7 +594,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .download-row .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 
 /* ---------- plugin mocks (flat, alive, no glow) ------------------------- */
-.mock { border-bottom: 1px solid var(--hairline); background: var(--surface-raised); }
+.mock { border-bottom: 1px solid var(--hairline); background: var(--surface-raised); contain: layout style; }
+.mock.is-offscreen, .mock.is-offscreen * { animation-play-state: paused !important; }
 /* Title on one line, chips on the next, on every card.
 
    These sat side by side while the format chip read "AU · VST3 · AAX". Naming
@@ -872,7 +873,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--muted-foreground);
 }
 .echo-bar { position: relative; height: 6px; border-radius: 3px; background: color-mix(in oklab, var(--foreground) 8%, transparent); }
-.echo-bar i { position: absolute; top: 0; bottom: 0; left: 50%; border-radius: 3px; background: var(--primary); animation: corr-settle 5.2s ease-in-out infinite; }
+.echo-bar i { position: absolute; top: 0; bottom: 0; left: 50%; right: 0; border-radius: 3px; background: var(--primary); transform-origin: left center; transform: scaleX(0.88); animation: corr-settle 5.2s ease-in-out infinite; }
 .echo-big {
   font-family: var(--font-display);
   font-weight: 600;
@@ -1579,9 +1580,9 @@ main .lede code,
   82%      { transform: translateY(0) scaleX(1); opacity: 0.75; }
 }
 @keyframes corr-settle {
-  0%, 100% { right: 6%; }
-  45%      { right: 2%; }
-  70%      { right: 11%; }
+  0%, 100% { transform: scaleX(0.88); }
+  45%      { transform: scaleX(0.96); }
+  70%      { transform: scaleX(0.78); }
 }
 .rise { animation: rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .rise-1 { animation-delay: 60ms; }
@@ -1828,7 +1829,7 @@ main .lede code,
   color: var(--muted-foreground);
 }
 .ab-progress { flex: 1 1 0; max-width: 9rem; height: 1px; background: var(--border); }
-.ab-progress-fill { display: block; width: 0; height: 1px; background: var(--primary); }
+.ab-progress-fill { display: block; width: 100%; height: 1px; background: var(--primary); transform-origin: left center; transform: scaleX(0); will-change: transform; }
 .ab-foot {
   margin: 0;
   padding: 0.85rem 1.15rem;

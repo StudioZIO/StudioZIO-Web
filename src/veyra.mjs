@@ -6,7 +6,7 @@ const chips = (items) => items.map((item) => `<span class="chip">${item}</span>`
 
 const shot = (file, alt, caption) => `
         <figure class="vy-figure">
-          <img src="/assets/media/${file}.webp" width="1600" height="1110" loading="lazy" decoding="async" alt="${alt}">
+          <img src="/assets/media/${file}.webp" srcset="/assets/media/${file}-640.webp 640w, /assets/media/${file}-1024.webp 1024w, /assets/media/${file}.webp 1600w" sizes="(min-width: 960px) 528px, calc(100vw - 3rem)" width="1600" height="1110" loading="lazy" decoding="async" alt="${alt}">
           <figcaption class="caption">${caption}</figcaption>
         </figure>`;
 

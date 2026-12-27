@@ -2,13 +2,15 @@
 // and glowing N-cycle mark, built in StudioZIO's hairline instrument visual language).
 // Zero inline styles — strict CSP `style-src 'self'` compliant.
 
+const fmt = (n) => Number(n.toFixed(1));
+
 function sampleWavePath(fn, x0, x1, yMid, amp, steps = 48) {
   let d = '';
   for (let i = 0; i <= steps; i += 1) {
     const t = i / steps;
     const x = x0 + (x1 - x0) * t;
     const y = yMid - fn(t) * amp;
-    d += `${i === 0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)} `;
+    d += `${i === 0 ? 'M' : 'L'}${fmt(x)} ${fmt(y)} `;
   }
   return d.trim();
 }

@@ -1,7 +1,14 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  allCssBundles,
+  allJsAssets,
+  buildSearchScript,
+  contentHash
+} from '../src/assets.mjs';
 import { notes, notesNewestFirst } from '../src/notes.mjs';
 import {
   HUB_ORIGIN,
@@ -32,7 +39,6 @@ import {
   EARLY_ACCESS_ENABLED,
   PRESS_KIT_FILE,
   SONAVYR_GUIDE_FILE,
-  STYLESHEET_FILE,
 } from '../src/site.mjs';
 import { extract } from './search_text.mjs';
 import { validateSource } from './validate.mjs';
@@ -74,10 +80,6 @@ const routes = [
   { file: 'products/de-esser/index.html', url: '/products/de-esser/', render: renderProductDeEsser, indexable: true },
   { file: 'contact/index.html', url: '/contact/', render: renderContact, indexable: true },
   { file: 'notes/index.html', url: '/notes/', render: renderNotes, indexable: true },
-  /* Derived from notes.mjs rather than written out here. Adding a note used
-     to mean editing this list, the validator's page list and the sitemap
-     expectation in the same commit, and forgetting one of them shipped a
-     page nothing linked to. Now the note list is the only place it exists. */
   ...notes.map((note) => ({
     file: `notes/${note.slug}/index.html`,
     url: `/notes/${note.slug}/`,
@@ -96,90 +98,23 @@ const routes = [
      page with a canonical and a sitemap entry; it just never matches. */
   { file: 'search/index.html', url: '/search/', render: renderSearch, indexable: true, searchable: false },
   { file: 'privacy/index.html', url: '/privacy/', render: renderPrivacy, indexable: true },
-  /* Built only while the Early Access list is switched on (see site.mjs), so
-     the sitemap cannot advertise a sign-up page that is not running. */
   ...(EARLY_ACCESS_ENABLED
     ? [{ file: 'early-access/index.html', url: '/early-access/', render: renderEarlyAccess, indexable: true }]
     : []),
   { file: '404.html', url: null, render: renderNotFound, indexable: false }
 ];
 
-const outputs = new Map(routes.map((route) => [route.file, route.render()]));
-
-for (const [relativePath, content] of outputs) {
-  const destination = resolve(outputRoot, relativePath);
-  await mkdir(dirname(destination), { recursive: true });
-  await writeFile(destination, content, 'utf8');
+// Render all routes except /search/ first so the search index can be fingerprinted
+// and wired directly into search.js and /search/index.html.
+const outputs = new Map();
+for (const route of routes) {
+  if (route.file === 'search/index.html') continue;
+  outputs.set(route.file, route.render());
 }
 
 await mkdir(resolve(outputRoot, 'assets'), { recursive: true });
-// Written under the fingerprinted name the pages ask for, so the markup and
-// the stylesheet it depends on are deployed as one unit.
-await cp(resolve(projectRoot, 'src/styles.css'), resolve(outputRoot, 'assets', STYLESHEET_FILE));
-await cp(resolve(projectRoot, 'src/fonts'), resolve(outputRoot, 'assets/fonts'), { recursive: true });
-await cp(resolve(projectRoot, 'src/favicon.svg'), resolve(outputRoot, 'assets/favicon.svg'));
-// 1200x630 share cards. Generated from the design system rather than drawn by
-// hand; see src/og/README.md for how to regenerate them.
-await cp(resolve(projectRoot, 'src/og'), resolve(outputRoot, 'assets/og'), { recursive: true });
-// The Google tag's own two files. They ship from the site origin because the
-// CSP has no 'unsafe-inline'; see the comment in src/gtag.js.
-await cp(resolve(projectRoot, 'src/gtag.js'), resolve(outputRoot, 'assets/gtag.js'));
-await cp(resolve(projectRoot, 'src/consent.js'), resolve(outputRoot, 'assets/consent.js'));
-// The support form's own script. It is served from the site origin because
-// the CSP has no 'unsafe-inline'; see the comment in src/contact.js.
-await cp(resolve(projectRoot, 'src/contact.js'), resolve(outputRoot, 'assets/contact.js'));
-// The Early Access form's script: one analytics event and a status line.
-if (EARLY_ACCESS_ENABLED) {
-  await cp(resolve(projectRoot, 'src/early-access.js'), resolve(outputRoot, 'assets/early-access.js'));
-}
-/* The MixRack release-notice form, its tester-interest form and the
-   click-to-play preview moved with the page to studioziomixrack.vercel.app.
-   Their scripts and the film left this repository with them; /products/mixrack
-   redirects there (see vercel.json). */
-// The A/B listener and the renders it plays. Same-origin for the same reason,
-// and because `media-src` inherits the `default-src 'self'` in vercel.json.
-await cp(resolve(projectRoot, 'src/ab.js'), resolve(outputRoot, 'assets/ab.js'));
-// Conversion measurement. One delegated listener, same file on all four
-// StudioZIO properties, same-origin for the same CSP reason as the rest.
-await cp(resolve(projectRoot, 'src/events.js'), resolve(outputRoot, 'assets/events.js'));
-// The reorderable rack on the product cards. Same-origin for the same CSP
-// reason; without it the rack is still the right eight modules in order.
-await cp(resolve(projectRoot, 'src/rack.js'), resolve(outputRoot, 'assets/rack.js'));
-// The Everything page's two count figures. Same-origin for the same CSP
-// reason as the rest; the figure already carries its final numbers, so the
-// page is correct with or without it.
-await cp(resolve(projectRoot, 'src/counter.js'), resolve(outputRoot, 'assets/counter.js'));
-// The level meters on the product mocks. Same-origin for the same CSP reason;
-// without it the bars hold a still frame.
-await cp(resolve(projectRoot, 'src/meters.js'), resolve(outputRoot, 'assets/meters.js'));
-// The search page's matcher. Same-origin for the same CSP reason; it is the
-// only script on the site that reads a file rather than sending one.
-await cp(resolve(projectRoot, 'src/search.js'), resolve(outputRoot, 'assets/search.js'));
-// The header box, on every page: it carries a query to /search/ and does
-// nothing else. Same-origin for the same CSP reason as the rest.
-await cp(resolve(projectRoot, 'src/header-search.js'), resolve(outputRoot, 'assets/header-search.js'));
-// The per-stage oversampling figure's one moving part. Same-origin for the
-// same CSP reason; the figure is correct without it.
-await cp(resolve(projectRoot, 'src/os-figure.js'), resolve(outputRoot, 'assets/os-figure.js'));
-await cp(resolve(projectRoot, 'src/tp-figure.js'), resolve(outputRoot, 'assets/tp-figure.js'));
-await cp(resolve(projectRoot, 'src/latency-figure.js'), resolve(outputRoot, 'assets/latency-figure.js'));
-await cp(resolve(projectRoot, 'src/delay-lines-figure.js'), resolve(outputRoot, 'assets/delay-lines-figure.js'));
-await cp(resolve(projectRoot, 'src/architecture-figure.js'), resolve(outputRoot, 'assets/architecture-figure.js'));
-await cp(resolve(projectRoot, 'src/loop-figure.js'), resolve(outputRoot, 'assets/loop-figure.js'));
-await cp(resolve(projectRoot, 'src/media'), resolve(outputRoot, 'assets/media'), { recursive: true });
-await cp(resolve(projectRoot, 'src/press'), resolve(outputRoot, 'assets/press'), { recursive: true });
-// Static note figures. SVGs are inlined into the page at render time; raster
-// figures a note references with `img` are served from here.
-await cp(resolve(projectRoot, 'src/notes-figures'), resolve(outputRoot, 'assets/notes'), { recursive: true });
-/* The search index, assembled here rather than fetched at runtime.
 
-   The hub's own share of it is read out of the HTML this build just rendered,
-   so a page and its index entry cannot describe different content -- add a
-   note, and it is searchable in the same build that publishes it. The other
-   three sites are separate repositories with their own deploys, so their
-   share is the committed snapshot in src/search-external.json, refreshed by
-   `npm run search:refresh`. That keeps this build offline and deterministic:
-   nothing here depends on another site being up at the moment it runs. */
+// Assemble and fingerprint the search index from the freshly rendered HTML.
 const externalIndex = JSON.parse(
   await readFile(resolve(projectRoot, 'src/search-external.json'), 'utf8')
 );
@@ -192,21 +127,78 @@ const hubPages = routes
     ...extract(outputs.get(route.file), `${HUB_ORIGIN}${route.url}`)
   }));
 
-await writeFile(
-  resolve(outputRoot, 'assets/search-index.json'),
-  `${JSON.stringify({
-    sites: [{ key: 'hub', label: 'Hub', origin: HUB_ORIGIN }, ...externalIndex.sites],
-    externalSnapshotTakenOn: externalIndex.takenOn,
-    pages: [...hubPages, ...externalIndex.pages]
-  })}\n`,
-  'utf8'
+const searchIndexJson = `${JSON.stringify({
+  sites: [{ key: 'hub', label: 'Hub', origin: HUB_ORIGIN }, ...externalIndex.sites],
+  externalSnapshotTakenOn: externalIndex.takenOn,
+  pages: [...hubPages, ...externalIndex.pages]
+})}\n`;
+const searchIndexFile = `search-index-${contentHash(searchIndexJson)}.json`;
+const searchIndexUrl = `/assets/${searchIndexFile}`;
+const searchScript = buildSearchScript(searchIndexUrl);
+
+outputs.set(
+  'search/index.html',
+  renderSearch({ searchIndexUrl, searchScriptUrl: searchScript.url })
 );
 
-/* The sitemap now dates the notes. A crawler had no way to tell a note
-   written today from one that has sat there for months, because every URL
-   arrived without one. Only the notes carry a date, because only the notes
-   have one that means anything -- lastmod is optional per URL, and inventing
-   a date for the contact page would be worse than leaving it out. */
+for (const [relativePath, content] of outputs) {
+  const destination = resolve(outputRoot, relativePath);
+  await mkdir(dirname(destination), { recursive: true });
+  await writeFile(destination, content, 'utf8');
+}
+
+// Write minified, content-hashed CSS bundles.
+for (const bundle of allCssBundles()) {
+  await writeFile(resolve(outputRoot, 'assets', bundle.file), bundle.content, 'utf8');
+}
+
+// Write minified, content-hashed JS files and syntax-check every emitted file.
+const emittedJsPaths = [];
+for (const [name, asset] of allJsAssets()) {
+  if (name === 'search.js') continue;
+  if (name === 'early-access.js' && !EARLY_ACCESS_ENABLED) continue;
+  const dest = resolve(outputRoot, 'assets', asset.file);
+  await writeFile(dest, asset.content, 'utf8');
+  emittedJsPaths.push(dest);
+}
+
+const searchScriptDest = resolve(outputRoot, 'assets', searchScript.file);
+await writeFile(searchScriptDest, searchScript.content, 'utf8');
+emittedJsPaths.push(searchScriptDest);
+
+for (const jsPath of emittedJsPaths) {
+  execFileSync(process.execPath, ['--check', jsPath], { stdio: 'pipe' });
+}
+
+await writeFile(resolve(outputRoot, 'assets', searchIndexFile), searchIndexJson, 'utf8');
+
+await cp(resolve(projectRoot, 'src/fonts'), resolve(outputRoot, 'assets/fonts'), { recursive: true });
+await cp(resolve(projectRoot, 'src/favicon.svg'), resolve(outputRoot, 'assets/favicon.svg'));
+await cp(resolve(projectRoot, 'src/og'), resolve(outputRoot, 'assets/og'), { recursive: true });
+await cp(resolve(projectRoot, 'src/media'), resolve(outputRoot, 'assets/media'), { recursive: true });
+await cp(resolve(projectRoot, 'src/press'), resolve(outputRoot, 'assets/press'), { recursive: true });
+await cp(resolve(projectRoot, 'src/notes-figures'), resolve(outputRoot, 'assets/notes'), { recursive: true });
+
+// Verify every /assets/ reference in built HTML resolves to an actual emitted file.
+for (const [relativePath, html] of outputs) {
+  for (const [, assetRef] of html.matchAll(/(?:href|src)="(\/assets\/[^"?#]+)"/g)) {
+    const filePath = resolve(outputRoot, assetRef.slice(1));
+    if (!existsSync(filePath)) {
+      throw new Error(`Built page ${relativePath} references missing asset ${assetRef}`);
+    }
+  }
+  for (const [, srcset] of html.matchAll(/(?:srcset|imagesrcset)="([^"]+)"/g)) {
+    for (const part of srcset.split(',')) {
+      const ref = part.trim().split(/\s+/)[0];
+      if (!ref || !ref.startsWith('/assets/')) continue;
+      const filePath = resolve(outputRoot, ref.slice(1));
+      if (!existsSync(filePath)) {
+        throw new Error(`Built page ${relativePath} references missing srcset asset ${ref}`);
+      }
+    }
+  }
+}
+
 const noteDates = new Map(notes.map((note) => [`/notes/${note.slug}/`, note.published]));
 const indexableRoutes = routes.filter((route) => route.indexable);
 const indexableUrls = indexableRoutes.map((route) => `${HUB_ORIGIN}${route.url}`);
@@ -227,12 +219,6 @@ await writeFile(
   'utf8'
 );
 
-/* The notes as a feed. A technical library that can only be read by visiting
-   it is a library most of its readers will visit once; this is the standard
-   way to be told when there is a new one, and it costs a static file.
-
-   Newest first, by the day each note went up. The description is the note's
-   own standfirst -- the feed says what the page says, and nothing more. */
 const feedItems = notesNewestFirst()
   .map((note) => {
     const url = `${HUB_ORIGIN}/notes/${note.slug}/`;
@@ -262,16 +248,12 @@ await writeFile(
   'utf8'
 );
 
-// robots.txt exists to point crawlers at the sitemap; it had never named one.
 await writeFile(
   resolve(outputRoot, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${HUB_ORIGIN}/sitemap.xml\n`,
   'utf8'
 );
 
-/* The link checker in validate.mjs deliberately skips /assets/ hrefs, so a
-   press kit that failed to copy would ship as a download button leading to a
-   404. Check the file the page offers is actually there. */
 for (const file of [PRESS_KIT_FILE, SONAVYR_GUIDE_FILE]) {
   const pressKit = resolve(outputRoot, 'assets/press', file);
   if (!existsSync(pressKit)) {
@@ -282,6 +264,4 @@ for (const file of [PRESS_KIT_FILE, SONAVYR_GUIDE_FILE]) {
   }
 }
 
-console.log(`Built ${outputs.size} HTML pages and a ${indexableUrls.length}-URL sitemap into dist/`);
-
-for (const name of ["sonavyr.css","sonavyr-video.js","sonavyr-demo.js","sonavyr-interest.js","sonavyr-measurement.js","chroma-lens.css","chroma-lens.js","novyra.css","novyra-icon.css","novyra-icon.js","veyra.css","veyra-icon.css","veyra-icon.js","veyra-skins.js"]) await cp(resolve(projectRoot,"src",name),resolve(outputRoot,"assets",name));
+console.log(`Built ${outputs.size} HTML pages, ${allCssBundles().length} CSS bundles, ${emittedJsPaths.length} scripts, and a ${indexableUrls.length}-URL sitemap into dist/`);

@@ -37,7 +37,7 @@ export function novyraContent(newsletter = '') {
           <img class="nv-ui-shot" src="/assets/media/novyra-ui.webp"
             srcset="/assets/media/novyra-ui-640.webp 640w, /assets/media/novyra-ui-1024.webp 1024w, /assets/media/novyra-ui.webp 1440w"
             sizes="(min-width: 900px) 680px, calc(100vw - 3rem)"
-            width="1440" height="998" decoding="async"
+            width="1440" height="998" decoding="async" fetchpriority="high"
             alt="The StudioZIO Novyra synthesizer window showing Source A in cyan, Source B in lavender, the center 3D Dual-Cycle Collapse stage, filter, dual envelopes, LFO and modulation matrix, four performance macros, and keyboard.">
           <figcaption class="caption">StudioZIO Novyra interface — Source A, Source B, and the 3D real-output collapse stage.</figcaption>
         </figure>

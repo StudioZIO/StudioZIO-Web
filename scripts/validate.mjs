@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaSeconds } from '../src/media.mjs';
+import { jsAsset } from '../src/assets.mjs';
 import {
   getProduct,
   products,
@@ -433,7 +434,7 @@ export function validateSource() {
     if (/<input[^>]*type="checkbox"[^>]*\bchecked\b/.test(box)) throw new Error(`Product page ${slug}: Early Access consent must not be pre-ticked`);
     if (!/<input[^>]*id="ea-consent"[^>]*\brequired\b/.test(box)) throw new Error(`Product page ${slug}: Early Access consent must be required`);
     if (/sonavyr/i.test(page)) throw new Error(`Product page ${slug} must not name the unreleased product`);
-    if (!page.includes('src="/assets/early-access.js"')) throw new Error(`Product page ${slug} has the Early Access form but not its script`);
+    if (!page.includes(`src="${jsAsset('early-access.js').url}"`)) throw new Error(`Product page ${slug} has the Early Access form but not its script`);
   }
   for (const page of pages) {
     if (!page.includes('<meta name="viewport"')) throw new Error('Viewport metadata missing');
@@ -564,7 +565,7 @@ export function validateSource() {
     }
     const wanted = new Set(declared.map((name) => FIGURE_CONTRACT[name].script));
     for (const script of FIGURE_SCRIPTS) {
-      const loaded = page.includes(`/assets/${script}`);
+      const loaded = page.includes(jsAsset(script).url);
       if (loaded !== wanted.has(script)) {
         throw new Error(`Note ${note.slug} ${loaded ? 'loads' : 'does not load'} ${script}, which is ${wanted.has(script) ? 'required' : 'not used'} here`);
       }
@@ -751,12 +752,13 @@ export function validateSource() {
   // ID, and the consent banner that gates it in the opt-in regions.
   for (const [index, page] of pages.entries()) {
     for (const required of [
-      '<script src="/assets/gtag.js"></script>',
+      `<script src="${jsAsset('gtag.js').url}"></script>`,
       'https://www.googletagmanager.com/gtag/js?id=G-VL8Z542XMP',
-      '<script src="/assets/consent.js" defer></script>'
+      `<script src="${jsAsset('consent.js').url}" defer></script>`,
+      `<script src="${jsAsset('prefetch.js').url}" defer></script>`
     ]) {
       if (!page.includes(required)) {
-        throw new Error(`Google tag missing on page ${index}: ${required}`);
+        throw new Error(`Google tag or core script missing on page ${index}: ${required}`);
       }
     }
   }
@@ -790,7 +792,12 @@ export function validateSource() {
      traffic_type marks a visit as the owner's, which the property's data
      filter then drops for good: set outside its guard, it would delete real
      visitors from the reports. */
-  for (const [name, source] of [['gtag.js', gtagSource], ['consent.js', readFileSync(resolve(sourceRoot, 'consent.js'), 'utf8')]]) {
+  for (const [name, source] of [
+    ['gtag.js', gtagSource],
+    ['gtag.js (minified)', jsAsset('gtag.js').content],
+    ['consent.js', readFileSync(resolve(sourceRoot, 'consent.js'), 'utf8')],
+    ['consent.js (minified)', jsAsset('consent.js').content]
+  ]) {
     const lines = source.split('\n');
     if (!lines.some((line) => line.includes('ad_personalization:'))) throw new Error(`${name}: no longer states ad_personalization`);
     for (const line of lines) {
@@ -808,7 +815,7 @@ export function validateSource() {
   // form itself, every required field, and the script that posts it.
   for (const required of [
     'class="panel-float support-form"',
-    '<script src="/assets/contact.js" defer></script>',
+    `<script src="${jsAsset('contact.js').url}" defer></script>`,
     'name="name"',
     'name="email"',
     'name="message"',
@@ -822,7 +829,7 @@ export function validateSource() {
   // Only the contact page carries the form script; loading it elsewhere would
   // be dead weight, and its absence here is the failure that matters.
   for (const [index, page] of pages.entries()) {
-    if (page !== contact && page.includes('/assets/contact.js')) {
+    if (page !== contact && page.includes(jsAsset('contact.js').url)) {
       throw new Error(`Page ${index} loads the contact script but has no form`);
     }
   }
@@ -893,7 +900,7 @@ export function validateSource() {
   if (home.includes('sonavyr-spotlight') || home.includes('id="chroma-preview"') || !home.includes('sonavyr-card-visual') || !home.includes('/products/sonavyr/') || (home.match(/class="lens-note"/g)||[]).length!==12) throw new Error('Sonavyr homepage card contract drift');
   if (!home.includes('novyra-card-visual') || !home.includes('/products/novyra/') || !catalog.includes('novyra-card-visual') || !catalog.includes('/products/novyra/')) throw new Error('Novyra hub/products card contract drift');
 
-  if (!home.includes('data-vi-tab="granular"') || !home.includes('/assets/veyra-icon.js') || !catalog.includes('/assets/veyra-icon.js') || !home.includes('/products/veyra/')) throw new Error('Veyra hub/products card contract drift');
+  if (!home.includes('data-vi-tab="granular"') || !home.includes(jsAsset('veyra-icon.js').url) || !catalog.includes(jsAsset('veyra-icon.js').url) || !home.includes('/products/veyra/')) throw new Error('Veyra hub/products card contract drift');
 
   /* The listener and the cards travel together, in both directions. The script
      does nothing on its own, so a page that loads it without a card pays for it
@@ -903,7 +910,7 @@ export function validateSource() {
      cards, and stopped being true when the Maximizer product page got its
      own -- so it now checks the thing it was always trying to check. */
   for (const [index, page] of pages.entries()) {
-    const hasListener = page.includes('/assets/ab.js');
+    const hasListener = page.includes(jsAsset('ab.js').url);
     const hasCards = page.includes('data-ab="card"');
     if (hasListener && !hasCards) {
       throw new Error(`Page ${index} loads the A/B listener but has no cards`);
@@ -938,7 +945,7 @@ export function validateSource() {
   // data-event attribute added to any page must report without someone
   // remembering to load the file that reports it.
   for (const [index, page] of pages.entries()) {
-    if (!page.includes('/assets/events.js')) {
+    if (!page.includes(jsAsset('events.js').url)) {
       throw new Error(`Page ${index} carries no conversion measurement`);
     }
   }

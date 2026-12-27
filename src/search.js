@@ -138,11 +138,15 @@
      queries land in the standard report instead of a custom one nobody opens.
      Fired once a query settles, not on every keystroke, and never for the
      half-typed words on the way there. */
+  var reportTimer = null;
   function report(query) {
-    if (query === lastReported) return;
-    lastReported = query;
-    if (typeof window.gtag !== 'function') return;
-    window.gtag('event', 'search', { search_term: query });
+    window.clearTimeout(reportTimer);
+    reportTimer = window.setTimeout(function () {
+      if (query === lastReported) return;
+      lastReported = query;
+      if (typeof window.gtag !== 'function') return;
+      window.gtag('event', 'search', { search_term: query });
+    }, 600);
   }
 
   /* Arrow keys move through the results and Enter opens the one in hand, so a
@@ -234,7 +238,7 @@
         ? window.location.pathname + '?q=' + encodeURIComponent(query.trim())
         : window.location.pathname;
       window.history.replaceState(null, '', url);
-    }, 180);
+    }, 50);
   }
 
   input.addEventListener('input', schedule);
