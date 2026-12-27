@@ -35,3 +35,8 @@ The product press-card HTML template is `scripts/press-share-card.mjs`.
 Its fonts are embedded and its tokens are read from `src/styles.css`.
 Sonavyr is Coming Soon and passes `formats: 'AU · VST3 · AAX · MACOS'`, because
 Standalone is not announced; the retained MixRack card is Available Now.
+
+`og-veyra.png` is the exception: the same tokens, typefaces, grid and lockup,
+composed as an image with the Graphite interface (`src/media/veyra-ui-graphite.webp`)
+beside the name. Remake it when that screenshot, the formats or the Coming Soon
+status changes.
