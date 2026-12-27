@@ -33,4 +33,5 @@ build until its card exists, which is the point.
 
 The product press-card HTML template is `scripts/press-share-card.mjs`.
 Its fonts are embedded and its tokens are read from `src/styles.css`.
-Sonavyr is Coming Soon; the retained MixRack card is Available Now.
+Sonavyr is Coming Soon and passes `formats: 'AU · VST3 · AAX · MACOS'`, because
+Standalone is not announced; the retained MixRack card is Available Now.
