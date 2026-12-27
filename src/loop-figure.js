@@ -25,7 +25,7 @@
 
   function draw() {
     var list = figure.querySelector('.loopfig-repeats');
-    list.innerHTML = '';
+    list.replaceChildren();
 
     for (var n = 1; n <= state.repeats; n += 1) {
       var passes = state.place === 'inside' ? n : 1;
@@ -63,11 +63,11 @@
 
     if (state.place === 'after') {
       readout.textContent = 'After the delay — every repeat passes the filter once.';
-      summary.innerHTML = 'The tail is darker than the source, and it stays that darkness all the way down.';
+      summary.textContent = 'The tail is darker than the source, and it stays that darkness all the way down.';
       return;
     }
     readout.textContent = 'Inside the loop — every pass goes through the filter again.';
-    summary.innerHTML = 'By repeat ' + state.repeats + ' the filter has been applied ' + state.repeats
+    summary.textContent = 'By repeat ' + state.repeats + ' the filter has been applied ' + state.repeats
       + ' times. A setting that was mild on the first repeat is the dominant character by then.';
   }
 

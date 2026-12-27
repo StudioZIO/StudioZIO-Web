@@ -27,7 +27,7 @@ return {redis.call('SCARD',KEYS[1]),redis.call('SISMEMBER',KEYS[1],ARGV[2]),acce
 `;
 export function createHandler({env=process.env,fetcher=fetch,now=Date.now}={}){
  return async(req,res)=>{
-  res.setHeader('Cache-Control','private, no-store');res.setHeader('Vary','Cookie');res.setHeader('Content-Type','application/json');res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('Cache-Control','private, no-store');res.setHeader('Vary','Cookie');res.setHeader('Content-Type','application/json');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','DENY');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('Cross-Origin-Resource-Policy','same-origin');
   const send=(code,data)=>{res.statusCode=code;res.end(JSON.stringify(data));};
   if(!['GET','POST'].includes(req.method)){res.setHeader('Allow','GET, POST');return send(405,{error:'Method not allowed.'});}
   const deployed=['preview','production'].includes(env.VERCEL_ENV);
@@ -46,7 +46,9 @@ export function createHandler({env=process.env,fetcher=fetch,now=Date.now}={}){
    }
    const url=env.KV_REST_API_URL, secret=env.KV_REST_API_TOKEN;
    if(!url||!secret||!/^https:\/\/[a-z0-9-]+\.upstash\.io\/?$/.test(url))throw Error('Unavailable');
-   const prefix=namespace(env),sign=s=>createHmac('sha256',secret).update(prefix+'|'+s).digest('hex');
+   const prefix=namespace(env);
+   const signingKey=createHmac('sha256',env.INTEREST_SIGNING_SECRET||secret).update('studiozio-interest-cookie-key-v1|'+prefix).digest();
+   const sign=s=>createHmac('sha256',signingKey).update(prefix+'|'+s).digest('hex');
    let token=(req.headers.cookie||'').split(';').map(s=>s.trim()).find(s=>s.startsWith(cookieName+'='))?.slice(cookieName.length+1);
    let fresh=true;
    if(token&&/^[a-f0-9]{64}\.[0-9]{13}\.[a-f0-9]{64}$/.test(token)){

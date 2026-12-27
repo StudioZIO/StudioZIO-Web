@@ -31,9 +31,9 @@
     }
 
     var summary = figure.querySelector('.osfig-summary');
-    summary.innerHTML = samples === 0
+    summary.textContent = samples === 0
       ? 'At zero the host has nothing to compensate for, so nothing moves. This is what Tempo Delay reports.'
-      : 'The host moves the dry track ' + samples + ' samples to keep it aligned &mdash; and on a parallel path '
+      : 'The host moves the dry track ' + samples + ' samples to keep it aligned \u2014 and on a parallel path '
         + 'that compensation has to be right on both branches.';
   }
 

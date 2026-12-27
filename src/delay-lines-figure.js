@@ -65,7 +65,7 @@
   }
 
   function taps(lane, division, window) {
-    lane.innerHTML = '';
+    lane.replaceChildren();
     var step = value(division);
     var span = value(window);
     var count = 0;
@@ -98,13 +98,13 @@
 
     if (state.mode === 'one') {
       readout.textContent = 'Both sides on ' + labelOf(state.left) + ' — one time, offset either side of it.';
-      summary.innerHTML = 'Both sides are counting the same subdivision, so there is no figure to hear — only a wider one.';
+      summary.textContent = 'Both sides are counting the same subdivision, so there is no figure to hear — only a wider one.';
       return;
     }
 
     readout.textContent = 'Left ' + labelOf(state.left) + ', right ' + labelOf(right)
       + ' — ' + tapCount(left) + ' against ' + rightTaps + '.';
-    summary.innerHTML = left === rightTaps
+    summary.textContent = left === rightTaps
       ? 'Both sides land together ' + window_(window) + ', so the two lines stay in step.'
       : 'The two lines meet again ' + window_(window) + '.';
   }

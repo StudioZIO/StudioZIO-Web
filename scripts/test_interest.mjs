@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHandler,namespace,offer,cookieName} from '../server/interest.mjs';
+import liveInterestHandler from '../api/interest.js';
 import {redisFetch,redisCommand} from './redis-test-client.mjs';
 const env={VERCEL_ENV:'preview',VERCEL_URL:'test.vercel.app',VERCEL_GIT_COMMIT_REF:'counter-test-'+Date.now(),KV_REST_API_URL:'https://test.upstash.io',KV_REST_API_TOKEN:'local-test-only-not-a-credential'};
 let clock=Date.now();
@@ -32,6 +33,26 @@ test('built product is coming soon, demos local, secrets and review material exc
  const files=await readdir(new URL('../dist/',import.meta.url),{recursive:true});assert(!files.some(f=>/\.sqlite|private-launch|reference\/|\.env/.test(f)));
  assert.deepEqual(files.filter(f=>/\.pdf$/i.test(f)),['assets/press/Sonavyr-Guide-from-Zero.pdf']);
  for(const f of files.filter(f=>/\.(js|html|css|json)$/.test(f))){const text=await readFile(new URL('../dist/'+f,import.meta.url),'utf8');assert(!/KV_REST_API_TOKEN|KV_REST_API_URL|local-test-only/.test(text),f+' leaks server configuration');}
+});
+
+test('live /api/interest endpoint stays closed (410 Gone) with security headers',async()=>{
+ const headers={};let body='';const res={statusCode:0,setHeader:(k,v)=>headers[k]=v,end:b=>{body=b;}};
+ liveInterestHandler({method:'GET',headers:{}},res);
+ assert.equal(res.statusCode,410);
+ assert.equal(headers['Cache-Control'],'private, no-store');
+ assert.equal(headers['X-Content-Type-Options'],'nosniff');
+ assert.equal(headers['X-Frame-Options'],'DENY');
+ assert.equal(headers['Referrer-Policy'],'no-referrer');
+ assert.equal(headers['Cross-Origin-Resource-Policy'],'same-origin');
+ assert.match(JSON.parse(body).error,/closed/i);
+});
+
+test('built security.txt exists with required RFC 9116 fields',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const txt=await readFile(new URL('../dist/.well-known/security.txt',import.meta.url),'utf8');
+ assert.match(txt,/^Contact:\s*mailto:/m);
+ assert.match(txt,/^Expires:\s*20\d\d-/m);
+ assert.match(txt,/^Canonical:\s*https:\/\/www\.studiozio\.tech\/\.well-known\/security\.txt$/m);
 });
 
 test('product analytics require production host and explicit consent; no extra page view',async()=>{
