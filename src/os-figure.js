@@ -54,7 +54,7 @@
       if (state === 'high') wasteful += 1;
 
       stage.setAttribute('data-state', state);
-      stage.querySelector('.osfig-rate').innerHTML = running + '&times;';
+      stage.querySelector('.osfig-rate').textContent = running + '\u00d7';
       stage.querySelector('.osfig-verdict').textContent = VERDICT[state];
 
       /* The lane is the running rate drawn as sample ticks, so 16x reads as
@@ -70,11 +70,11 @@
 
     var summary = figure.querySelector('.osfig-summary');
     if (choice === 'stage') {
-      summary.innerHTML = 'Every stage at the rate it needs — the one the plug-in ships.';
+      summary.textContent = 'Every stage at the rate it needs — the one the plug-in ships.';
       return;
     }
     if (aliasing === 0 && wasteful === 0) {
-      summary.innerHTML = 'At ' + choice + '× every stage happens to land on its own rate.';
+      summary.textContent = 'At ' + choice + '× every stage happens to land on its own rate.';
       return;
     }
     /* The two ways a single factor is wrong are not the same failure, and
@@ -83,7 +83,7 @@
     var parts = [];
     if (aliasing) parts.push(aliasPhrase(aliasing));
     if (wasteful) parts.push(wastePhrase(wasteful));
-    summary.innerHTML = 'At ' + choice + '×, ' + parts.join(', and ') + '.';
+    summary.textContent = 'At ' + choice + '×, ' + parts.join(', and ') + '.';
   }
 
   for (var f = 0; f < figures.length; f += 1) {

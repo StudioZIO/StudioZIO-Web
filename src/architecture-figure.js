@@ -36,7 +36,7 @@
     }
 
     var summary = figure.querySelector('.osfig-summary');
-    summary.innerHTML = machine === 'apple'
+    summary.textContent = machine === 'apple'
       ? 'Both run natively on Apple Silicon.'
       : 'Mastering Suite runs natively on Intel. Tempo Delay has no Intel slice, and no installer name changes that.';
   }

@@ -34,15 +34,15 @@
     if (changed === 'programme') {
       /* Said in the past tense on purpose: the reader has just changed the
          programme and watched the number stay where it was. */
-      summary.innerHTML = 'The programme changed. EXPECTED TP did not, because the audio was never in the sum.';
+      summary.textContent = 'The programme changed. EXPECTED TP did not, because the audio was never in the sum.';
       return;
     }
     if (changed === 'ceiling') {
-      summary.innerHTML = 'Ceiling ' + Number(ceiling).toFixed(1) + ' dB, less the fixed 0.01 dB allowance, is '
+      summary.textContent = 'Ceiling ' + Number(ceiling).toFixed(1) + ' dB, less the fixed 0.01 dB allowance, is '
         + expected + ' dB.';
       return;
     }
-    summary.innerHTML = 'The readout is the ceiling, less the allowance. Nothing else is in the sum.';
+    summary.textContent = 'The readout is the ceiling, less the allowance. Nothing else is in the sum.';
   }
 
   figure.addEventListener('click', function (event) {

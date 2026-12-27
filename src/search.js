@@ -25,12 +25,12 @@
   var loading = null;
   var lastReported = '';
 
-  function escapeHtml(value) {
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  function safeUrl(raw) {
+    try {
+      var parsed = new URL(String(raw || ''), window.location.origin);
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+    } catch (e) { /* reject malformed or non-http(s) URLs */ }
+    return '#';
   }
 
   /* Case and accent folded once per page, on both sides of the comparison, so
@@ -88,29 +88,46 @@
     return total;
   }
 
-  function snippet(page, wanted) {
+  function appendSnippet(target, page, wanted) {
     var source = page.text || page.description || '';
     var folded = page._text || '';
     var at = -1;
     for (var i = 0; i < wanted.length && at === -1; i += 1) {
       at = folded.indexOf(wanted[i]);
     }
-    if (at === -1) return escapeHtml(source.slice(0, SNIPPET)) + (source.length > SNIPPET ? '&hellip;' : '');
+    if (at === -1) {
+      target.textContent = source.slice(0, SNIPPET) + (source.length > SNIPPET ? '\u2026' : '');
+      return;
+    }
 
     var start = Math.max(0, at - Math.round(SNIPPET / 3));
     var end = Math.min(source.length, start + SNIPPET);
     if (start > 0) start = source.indexOf(' ', start) + 1 || start;
     var piece = source.slice(start, end);
-    var marked = escapeHtml(piece);
 
-    /* Highlighting runs over the escaped string, so a term that happens to
-       look like markup cannot reopen a tag. */
-    wanted.forEach(function (term) {
-      var safe = escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      marked = marked.replace(new RegExp('(' + safe + ')', 'gi'), '<strong>$1</strong>');
-    });
+    if (start > 0) target.appendChild(document.createTextNode('\u2026'));
 
-    return (start > 0 ? '&hellip;' : '') + marked + (end < source.length ? '&hellip;' : '');
+    var pattern = wanted
+      .map(function (term) { return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); })
+      .filter(Boolean);
+    if (pattern.length === 0) {
+      target.appendChild(document.createTextNode(piece));
+    } else {
+      var re = new RegExp('(' + pattern.join('|') + ')', 'gi');
+      var parts = piece.split(re);
+      for (var p = 0; p < parts.length; p += 1) {
+        if (!parts[p]) continue;
+        if (p % 2 === 1) {
+          var mark = document.createElement('strong');
+          mark.textContent = parts[p];
+          target.appendChild(mark);
+        } else {
+          target.appendChild(document.createTextNode(parts[p]));
+        }
+      }
+    }
+
+    if (end < source.length) target.appendChild(document.createTextNode('\u2026'));
   }
 
   /* Every page's <title> ends in the property it belongs to, which the chip
@@ -121,17 +138,32 @@
     return String(title).replace(/\s*\u2014\s*StudioZIO[^\u2014]*$/, '').trim() || title;
   }
 
-  /* The whole result is the link, not the three words of its title. This box
-     exists to put a visitor somewhere else quickly, so the target it offers
-     is the card they are already looking at -- 532 by 209 pixels of it, not
-     374 by 23. */
-  function card(page, wanted, index) {
-    return '<a class="panel module-card search-hit" href="' + escapeHtml(page.url) + '"'
-      + ' id="search-hit-' + index + '" data-hit="' + index + '">'
-      + '<h3>' + escapeHtml(displayTitle(page.title)) + '</h3>'
-      + '<p>' + snippet(page, wanted) + '</p>'
-      + '<div class="chip-row"><span class="chip">' + escapeHtml(page.siteLabel) + '</span></div>'
-      + '</a>';
+  /* The whole result is the link, not the three words of its title. Built with
+     DOM nodes rather than HTML strings so untrusted text can never parse as markup. */
+  function card(page, wanted, idx) {
+    var link = document.createElement('a');
+    link.className = 'panel module-card search-hit';
+    link.href = safeUrl(page.url);
+    link.id = 'search-hit-' + idx;
+    link.setAttribute('data-hit', String(idx));
+
+    var heading = document.createElement('h3');
+    heading.textContent = displayTitle(page.title);
+    link.appendChild(heading);
+
+    var excerpt = document.createElement('p');
+    appendSnippet(excerpt, page, wanted);
+    link.appendChild(excerpt);
+
+    var row = document.createElement('div');
+    row.className = 'chip-row';
+    var chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = String(page.siteLabel || '');
+    row.appendChild(chip);
+    link.appendChild(row);
+
+    return link;
   }
 
   /* GA4's own event name for site search, with its own parameter name, so the
@@ -160,10 +192,10 @@
     return results.querySelectorAll('.search-hit');
   }
 
-  function select(index) {
+  function select(idx) {
     var all = hits();
     if (all.length === 0) { current = -1; input.removeAttribute('aria-activedescendant'); return; }
-    current = Math.max(0, Math.min(index, all.length - 1));
+    current = Math.max(0, Math.min(idx, all.length - 1));
     for (var i = 0; i < all.length; i += 1) {
       all[i].setAttribute('aria-selected', i === current ? 'true' : 'false');
     }
@@ -180,14 +212,16 @@
   function open() {
     var all = hits();
     if (all.length === 0 || current < 0) return false;
-    window.location.href = all[current].getAttribute('href');
+    var dest = safeUrl(all[current].getAttribute('href'));
+    if (dest === '#') return false;
+    window.location.href = dest;
     return true;
   }
 
   function render(query) {
     var wanted = terms(query);
     if (wanted.length === 0 || query.trim().length < MINIMUM) {
-      results.innerHTML = '';
+      results.replaceChildren();
       status.textContent = '';
       select(0);
       return;
@@ -204,23 +238,31 @@
       });
 
       if (matches.length === 0) {
-        results.innerHTML = '';
-        status.innerHTML = 'Nothing matches “' + escapeHtml(query.trim())
-          + '”. <a href="/contact/">Support</a> can answer it directly.';
+        results.replaceChildren();
+        var supportLink = document.createElement('a');
+        supportLink.href = '/contact/';
+        supportLink.textContent = 'Support';
+        status.replaceChildren(
+          document.createTextNode('Nothing matches \u201c' + query.trim() + '\u201d. '),
+          supportLink,
+          document.createTextNode(' can answer it directly.')
+        );
         return;
       }
 
       var shown = matches.slice(0, LIMIT);
-      results.innerHTML = shown.map(function (match, index) {
-        return card(match.page, wanted, index);
-      }).join('');
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < shown.length; i += 1) {
+        frag.appendChild(card(shown[i].page, wanted, i));
+      }
+      results.replaceChildren(frag);
       select(0);
       status.textContent = matches.length === 1
         ? '1 page matches.'
         : matches.length + ' pages match' + (matches.length > LIMIT ? ', showing the closest ' + LIMIT + '.' : '.');
       report(query.trim());
     }).catch(function () {
-      results.innerHTML = '';
+      results.replaceChildren();
       status.textContent = 'The search index did not load. Reloading the page usually fixes it.';
     });
   }

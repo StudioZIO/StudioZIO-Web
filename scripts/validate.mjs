@@ -1,4 +1,4 @@
-import { readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaSeconds } from '../src/media.mjs';
@@ -752,13 +752,24 @@ export function validateSource() {
   // ID, and the consent banner that gates it in the opt-in regions.
   for (const [index, page] of pages.entries()) {
     for (const required of [
-      `<script src="${jsAsset('gtag.js').url}"></script>`,
+      `<script src="${jsAsset('gtag.js').url}" integrity="${jsAsset('gtag.js').integrity}"></script>`,
       'https://www.googletagmanager.com/gtag/js?id=G-VL8Z542XMP',
-      `<script src="${jsAsset('consent.js').url}" defer></script>`,
-      `<script src="${jsAsset('prefetch.js').url}" defer></script>`
+      `<script src="${jsAsset('consent.js').url}" integrity="${jsAsset('consent.js').integrity}" defer></script>`,
+      `<script src="${jsAsset('prefetch.js').url}" integrity="${jsAsset('prefetch.js').integrity}" defer></script>`
     ]) {
       if (!page.includes(required)) {
         throw new Error(`Google tag or core script missing on page ${index}: ${required}`);
+      }
+    }
+    // Every first-party stylesheet and script must carry a SHA-384 SRI hash.
+    for (const tag of page.match(/<link\b[^>]*rel="stylesheet"[^>]*>/g) ?? []) {
+      if (!/\bintegrity="sha384-[A-Za-z0-9+/=]+"/.test(tag)) {
+        throw new Error(`Page ${index} stylesheet missing SRI integrity hash: ${tag}`);
+      }
+    }
+    for (const tag of page.match(/<script\b[^>]*src="\/assets\/[^"]+"[^>]*>/g) ?? []) {
+      if (!/\bintegrity="sha384-[A-Za-z0-9+/=]+"/.test(tag)) {
+        throw new Error(`Page ${index} first-party script missing SRI integrity hash: ${tag}`);
       }
     }
   }
@@ -815,7 +826,7 @@ export function validateSource() {
   // form itself, every required field, and the script that posts it.
   for (const required of [
     'class="panel-float support-form"',
-    `<script src="${jsAsset('contact.js').url}" defer></script>`,
+    `<script src="${jsAsset('contact.js').url}" integrity="${jsAsset('contact.js').integrity}" defer></script>`,
     'name="name"',
     'name="email"',
     'name="message"',
@@ -1162,8 +1173,47 @@ export function validateSource() {
     }
   }
 
+  // Client-side JS must stay free of innerHTML sinks to keep DOM XSS surface at zero.
+  for (const file of readdirSync(sourceRoot)) {
+    if (!file.endsWith('.js')) continue;
+    const code = readFileSync(resolve(sourceRoot, file), 'utf8');
+    if (/\.(?:innerHTML|outerHTML)\b|insertAdjacentHTML\b/.test(code)) {
+      throw new Error(`Client script src/${file} uses an HTML injection sink; use DOM APIs / textContent instead`);
+    }
+  }
+
   verifyMeasurementPolicy();
   verifyEarlyAccessPolicy();
+  verifySecurityHeaders();
+}
+
+function verifySecurityHeaders() {
+  const config = JSON.parse(
+    readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '..', 'vercel.json'), 'utf8')
+  );
+  const rootRule = config.headers.find((entry) => entry.source === '/(.*)');
+  if (!rootRule) throw new Error('vercel.json is missing the site-wide /(.*) header rule');
+  const map = new Map(rootRule.headers.map((h) => [h.key.toLowerCase(), h.value]));
+
+  const csp = map.get('content-security-policy') || '';
+  if (!csp.includes('upgrade-insecure-requests')) {
+    throw new Error('CSP must include upgrade-insecure-requests');
+  }
+  const hsts = map.get('strict-transport-security') || '';
+  if (!hsts.includes('max-age=63072000') || !hsts.includes('includeSubDomains')) {
+    throw new Error(`Strict-Transport-Security must enforce 2-year HSTS with includeSubDomains; got: ${hsts}`);
+  }
+  if (map.get('cross-origin-opener-policy') !== 'same-origin') {
+    throw new Error('Cross-Origin-Opener-Policy must be same-origin');
+  }
+  if (map.get('cross-origin-resource-policy') !== 'same-origin') {
+    throw new Error('Site-wide Cross-Origin-Resource-Policy must be same-origin');
+  }
+  const ogRule = config.headers.find((entry) => entry.source === '/assets/og/(.*)');
+  const ogCorp = ogRule?.headers.find((h) => h.key.toLowerCase() === 'cross-origin-resource-policy')?.value;
+  if (ogCorp !== 'cross-origin') {
+    throw new Error('OG share cards must allow cross-origin CORP for social link previews');
+  }
 }
 
 /* ---- form-action follows the Early Access switch -------------------------

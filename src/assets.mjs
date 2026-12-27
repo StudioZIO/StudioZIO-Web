@@ -9,6 +9,10 @@ export function contentHash(content) {
   return createHash('sha256').update(content).digest('hex').slice(0, 10);
 }
 
+export function sriIntegrity(content) {
+  return `sha384-${createHash('sha384').update(content).digest('base64')}`;
+}
+
 /* Zero-dependency CSS minifier. Preserves quoted strings, url(...) payloads,
    and arithmetic spacing around + - * / (required for calc() and selectors
    like `li + li`), while removing comments and redundant whitespace. */
@@ -453,7 +457,7 @@ for (const [name, files] of Object.entries(CSS_BUNDLES)) {
     .join('\n');
   const content = minifyCss(combined);
   const file = `${name}-${contentHash(content)}.css`;
-  builtCss.set(name, { file, url: `/assets/${file}`, content });
+  builtCss.set(name, { file, url: `/assets/${file}`, integrity: sriIntegrity(content), content });
 }
 
 const builtJs = new Map();
@@ -466,7 +470,7 @@ for (const name of JS_FILES) {
   const content = minifyJs(raw);
   const stem = name.slice(0, -3);
   const file = `${stem}-${contentHash(content)}.js`;
-  builtJs.set(name, { file, url: `/assets/${file}`, content });
+  builtJs.set(name, { file, url: `/assets/${file}`, integrity: sriIntegrity(content), content });
 }
 
 export function cssBundle(name) {
@@ -486,7 +490,7 @@ export function buildSearchScript(indexUrl) {
     .replace("'/assets/search-index.json'", `'${indexUrl}'`);
   const content = minifyJs(raw);
   const file = `search-${contentHash(content)}.js`;
-  return { file, url: `/assets/${file}`, content };
+  return { file, url: `/assets/${file}`, integrity: sriIntegrity(content), content };
 }
 
 export function allCssBundles() {

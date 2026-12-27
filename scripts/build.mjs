@@ -138,7 +138,11 @@ const searchScript = buildSearchScript(searchIndexUrl);
 
 outputs.set(
   'search/index.html',
-  renderSearch({ searchIndexUrl, searchScriptUrl: searchScript.url })
+  renderSearch({
+    searchIndexUrl,
+    searchScriptUrl: searchScript.url,
+    searchScriptIntegrity: searchScript.integrity
+  })
 );
 
 for (const [relativePath, content] of outputs) {
@@ -251,6 +255,18 @@ await writeFile(
 await writeFile(
   resolve(outputRoot, 'robots.txt'),
   `User-agent: *\nAllow: /\n\nSitemap: ${HUB_ORIGIN}/sitemap.xml\n`,
+  'utf8'
+);
+
+// RFC 9116 vulnerability disclosure policy.
+await mkdir(resolve(outputRoot, '.well-known'), { recursive: true });
+await writeFile(
+  resolve(outputRoot, '.well-known/security.txt'),
+  `Contact: mailto:studiozioplugins@gmail.com\n`
+    + `Contact: ${HUB_ORIGIN}/contact/\n`
+    + `Expires: 2027-12-27T00:00:00.000Z\n`
+    + `Preferred-Languages: en, tr\n`
+    + `Canonical: ${HUB_ORIGIN}/.well-known/security.txt\n`,
   'utf8'
 );
 
