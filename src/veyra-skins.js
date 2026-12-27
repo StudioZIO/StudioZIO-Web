@@ -14,9 +14,10 @@ for (const root of document.querySelectorAll('[data-vy-skins]')) {
 
   /* The inactive skins are `hidden`, which keeps the browser from fetching
      them alongside the first screen: `loading="lazy"` alone does not, because
-     they sit in the same grid cell as the visible one. They come in once the
-     page has loaded, so a switch still cross-fades at once. */
-  const warmAll = () => { for (const id of byId.keys()) warm(id); };
+     they sit in the same grid cell as the visible one. They come in half a
+     second after load, once the text has faded in (gtag.js waits the same
+     way), so a switch still cross-fades at once. */
+  const warmAll = () => setTimeout(() => { for (const id of byId.keys()) warm(id); }, 500);
   if (document.readyState === 'complete') warmAll();
   else window.addEventListener('load', warmAll, { once: true });
 
