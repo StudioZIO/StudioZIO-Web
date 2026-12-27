@@ -128,6 +128,9 @@
   --primary-text:       oklch(0.700 0.086 218);
 
   --destructive: oklch(0.598 0.185 22);
+  /* The same step for small red TEXT: --destructive measures 4.1:1 on a chip,
+     under the 4.5:1 AA floor. Dots, borders and drawings keep --destructive. */
+  --destructive-text: oklch(0.630 0.185 22);
 
   --border:   oklch(1 0 0 / 9%);
   --hairline: oklch(1 0 0 / 6%);
@@ -529,7 +532,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   color: var(--muted-foreground);
 }
 .chip--flag { color: var(--foreground); border-color: var(--border); }
-.chip--destructive { color: var(--destructive); border-color: oklch(0.598 0.185 22 / 30%); }
+.chip--destructive { color: var(--destructive-text); border-color: oklch(0.598 0.185 22 / 30%); }
 .chip--bare { border: 0; background: none; padding-inline: 0; }
 .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .chip--flag .dot { background: var(--primary); }
