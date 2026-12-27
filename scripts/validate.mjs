@@ -985,12 +985,31 @@ export function validateSource() {
   // The two takes in a pair have to be the same passage at the same length.
   // If one is a different render the switch stops being a comparison, and
   // nothing about the page would look wrong while it happened.
-  for (const [dry, wet] of [['master-dry', 'master-wet'], ['delay-dry', 'delay-wet'], ['maximizer-dry', 'maximizer-wet'], ['compressor-dry', 'compressor-wet']]) {
+  for (const [dry, wet] of [
+    ['master-dry', 'master-wet'],
+    ['delay-dry', 'delay-wet'],
+    ['maximizer-dry', 'maximizer-wet'],
+    ['compressor-dry', 'compressor-wet'],
+    ['sonavyr/mind-dry', 'sonavyr/mind-natural'],
+    ['sonavyr/mind-dry', 'sonavyr/mind-synthetic']
+  ]) {
     const drift = Math.abs(mediaSeconds(dry) - mediaSeconds(wet));
     if (drift > 0.05) {
       throw new Error(
         `A/B pair lengths disagree by ${drift.toFixed(3)}s: ${dry} vs ${wet}`
       );
+    }
+  }
+  for (const name of [
+    'sonavyr/mind-dry.opus', 'sonavyr/mind-dry.m4a',
+    'sonavyr/mind-natural.opus', 'sonavyr/mind-natural.m4a',
+    'sonavyr/mind-synthetic.opus', 'sonavyr/mind-synthetic.m4a',
+    'sonavyr/rap-dry.m4a', 'sonavyr/rap-synthetic.m4a'
+  ]) {
+    const payload = readFileSync(resolve(mediaRoot, name));
+    const check = signatures[extname(name)];
+    if (!check || !check(payload) || payload.length < 1024) {
+      throw new Error(`Sonavyr demo media missing or invalid: ${name}`);
     }
   }
 

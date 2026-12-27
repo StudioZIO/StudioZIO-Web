@@ -1,9 +1,20 @@
 import {track} from './sonavyr-measurement.js';
-// Original supplied renders, unchanged. Matching durations are verified;
-// level/alignment review was completed separately per the supplied handoff.
+// Web-encoded Opus + AAC (M4A) streams from the original supplied renders,
+// with matching durations preserved.
+const pair = (base) => [
+  { src: `${base}.opus`, type: 'audio/ogg; codecs=opus' },
+  { src: `${base}.m4a`, type: 'audio/mp4; codecs=mp4a.40.2' }
+];
 const clips = {
-  mind: { dry: '/assets/media/sonavyr/mind-dry.wav', natural: '/assets/media/sonavyr/mind-natural.wav', synthetic: '/assets/media/sonavyr/mind-synthetic.wav' },
-  rap: { dry: '/assets/media/sonavyr/rap-dry.m4a', synthetic: '/assets/media/sonavyr/rap-synthetic.m4a' }
+  mind: {
+    dry: pair('/assets/media/sonavyr/mind-dry'),
+    natural: pair('/assets/media/sonavyr/mind-natural'),
+    synthetic: pair('/assets/media/sonavyr/mind-synthetic')
+  },
+  rap: {
+    dry: [{ src: '/assets/media/sonavyr/rap-dry.m4a', type: 'audio/mp4; codecs=mp4a.40.2' }],
+    synthetic: [{ src: '/assets/media/sonavyr/rap-synthetic.m4a', type: 'audio/mp4; codecs=mp4a.40.2' }]
+  }
 };
 const labels = { dry: 'Original', natural: 'Natural · Correction speed 30 ms', synthetic: 'Synthetic · Snap 0 ms' };
 const audio = document.querySelector('#demo-audio');
@@ -13,6 +24,20 @@ let generation = 0;
 let current = 'dry';
 let loadedOnce = false;
 document.querySelectorAll('a[aria-disabled="true"]').forEach(link => link.addEventListener('click', event => event.preventDefault()));
+function onError() {
+  status.textContent = 'Demo unavailable. Please select another version.';
+}
+function setSources(sources) {
+  audio.removeAttribute('src');
+  const nodes = sources.map(({ src, type }) => {
+    const el = document.createElement('source');
+    el.src = src;
+    el.type = type;
+    return el;
+  });
+  if (nodes.length) nodes[nodes.length - 1].addEventListener('error', onError);
+  audio.replaceChildren(...nodes);
+}
 function syncControls() {
   const clip = clips[selector.value];
   const radios = [...document.querySelectorAll('[name="take"]')];
@@ -32,11 +57,15 @@ function change(reset = false) {
   const playing = !audio.paused;
   audio.pause();
   const clip = syncControls();
-  audio.src = clip[current];
+  setSources(clip[current]);
   status.textContent = `${labels[current]} selected. Loading…`;
   audio.onloadedmetadata = async () => {
     if (token !== generation) return;
-    audio.currentTime = Math.min(time, Math.max(0, audio.duration - .01));
+    if (time > 0) {
+      audio.currentTime = Number.isFinite(audio.duration)
+        ? Math.min(time, Math.max(0, audio.duration - .01))
+        : time;
+    }
     status.textContent = readyMessage();
     if (playing) { try { await audio.play(); } catch { status.textContent += ' Press Play to continue.'; } }
   };
@@ -44,13 +73,13 @@ function change(reset = false) {
 }
 document.querySelectorAll('[name="take"]').forEach(input => input.addEventListener('change', () => { current = input.value; change(); }));
 selector.addEventListener('change', () => change(true));
-audio.addEventListener('error', () => { status.textContent = 'Demo unavailable. Please select another version.'; });
+audio.addEventListener('error', onError);
 
-// Defer the initial 12 MB WAV metadata request until the Listen section is near
-// the viewport or the visitor interacts with it.
+// Defer initial metadata load until the Listen section is near the viewport or
+// the visitor interacts with it.
 syncControls();
 audio.preload = 'none';
-audio.src = clips[selector.value][current];
+setSources(clips[selector.value][current]);
 status.textContent = readyMessage();
 const listenSection = document.getElementById('listen');
 const armOnce = () => { if (!loadedOnce) change(true); };

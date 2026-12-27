@@ -28,14 +28,38 @@ createServer((request, response) => {
     response.writeHead(403).end('Forbidden');
     return;
   }
+  let stat;
   try {
-    if (statSync(candidate).isDirectory()) candidate = join(candidate, 'index.html');
-    if (!statSync(candidate).isFile()) throw new Error('Not a file');
+    stat = statSync(candidate);
+    if (stat.isDirectory()) {
+      candidate = join(candidate, 'index.html');
+      stat = statSync(candidate);
+    }
+    if (!stat.isFile()) throw new Error('Not a file');
   } catch {
     candidate = join(root, '404.html');
+    stat = statSync(candidate);
     response.statusCode = 404;
   }
-  response.setHeader('Content-Type', contentTypes[extname(candidate)] || 'application/octet-stream');
+  const type = contentTypes[extname(candidate)] || 'application/octet-stream';
+  response.setHeader('Content-Type', type);
+  response.setHeader('Accept-Ranges', 'bytes');
+  const range = request.headers.range;
+  if (range && response.statusCode !== 404) {
+    const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+    if (match) {
+      const start = match[1] ? Number(match[1]) : Math.max(0, stat.size - Number(match[2]));
+      const end = match[2] ? Math.min(stat.size - 1, Number(match[2])) : stat.size - 1;
+      if (start <= end && start < stat.size) {
+        response.statusCode = 206;
+        response.setHeader('Content-Range', `bytes ${start}-${end}/${stat.size}`);
+        response.setHeader('Content-Length', end - start + 1);
+        createReadStream(candidate, { start, end }).pipe(response);
+        return;
+      }
+    }
+  }
+  response.setHeader('Content-Length', stat.size);
   createReadStream(candidate).pipe(response);
 }).listen(port, '127.0.0.1', () => {
   console.log(`StudioZIO website preview: http://127.0.0.1:${port}`);
