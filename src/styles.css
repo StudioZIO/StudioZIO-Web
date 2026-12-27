@@ -235,7 +235,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   left: -9999px;
   top: 0;
   z-index: 80;
-  background: var(--primary);
+  /* --primary, one step darker: this 12px label measures 3.7:1 on --primary
+     itself, under the 4.5:1 AA floor. Here it is 4.8:1. */
+  background: oklch(0.520 0.086 218);
   color: var(--primary-foreground);
   padding: 0.7rem 1.1rem;
   font-family: var(--font-mono);
