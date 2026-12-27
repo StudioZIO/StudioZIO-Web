@@ -53,18 +53,29 @@ gtag('consent', 'default', {
 /* Replay a stored choice before config so returning visitors are measured
    under the decision they already made, with no banner and no 500ms wait. */
 window.STUDIOZIO_CONSENT_KEY = 'studiozio-consent';
-try {
-  var stored = window.localStorage.getItem(window.STUDIOZIO_CONSENT_KEY);
-  if (stored === 'granted' || stored === 'denied') {
-    gtag('consent', 'update', {
-      ad_storage: stored,
-      ad_user_data: stored,
-      ad_personalization: 'denied',
-      analytics_storage: stored
-    });
+function replayStoredConsent() {
+  try {
+    var stored = window.localStorage.getItem(window.STUDIOZIO_CONSENT_KEY);
+    if (stored === 'granted' || stored === 'denied') {
+      gtag('consent', 'update', {
+        ad_storage: stored,
+        ad_user_data: stored,
+        ad_personalization: 'denied',
+        analytics_storage: stored
+      });
+    }
+  } catch (e) {
+    /* Storage can throw outright in private modes; treat it as "no choice". */
   }
-} catch (e) {
-  /* Storage can throw outright in private modes; treat it as "no choice". */
+}
+replayStoredConsent();
+
+/* A prerendered page runs this file before the visitor opens it, and they may
+   answer the banner on the page they are still on. Read the choice again at
+   activation. This file runs before Google's loader, so this listener is
+   registered first and the update is in place before the loader's first hit. */
+if (document.prerendering) {
+  document.addEventListener('prerenderingchange', replayStoredConsent, { once: true });
 }
 
 /* Cross-domain measurement. The four StudioZIO properties are one journey —

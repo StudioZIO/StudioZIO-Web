@@ -178,6 +178,7 @@ await writeFile(resolve(outputRoot, 'assets', searchIndexFile), searchIndexJson,
 
 await cp(resolve(projectRoot, 'src/fonts'), resolve(outputRoot, 'assets/fonts'), { recursive: true });
 await cp(resolve(projectRoot, 'src/favicon.svg'), resolve(outputRoot, 'assets/favicon.svg'));
+await cp(resolve(projectRoot, 'src/speculation-rules.json'), resolve(outputRoot, 'assets/speculation-rules.json'));
 await cp(resolve(projectRoot, 'src/og'), resolve(outputRoot, 'assets/og'), { recursive: true });
 await cp(resolve(projectRoot, 'src/media'), resolve(outputRoot, 'assets/media'), { recursive: true });
 await cp(resolve(projectRoot, 'src/press'), resolve(outputRoot, 'assets/press'), { recursive: true });

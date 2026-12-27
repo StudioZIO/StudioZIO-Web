@@ -18,11 +18,19 @@
   var COPY = {
     label: 'Cookie preference',
     text: 'This site uses Google Analytics cookies to count visits and to measure which ads bring people here. Ad personalisation stays switched off, so you are not added to an advertising audience.',
+    /* Phones get the same three facts in fewer words. At full length this
+       paragraph was the largest thing on a phone's first screen, so the page
+       counted as loaded only once the banner was drawn. */
+    textPhone: 'Google Analytics cookies count visits and ad clicks. No ad personalisation.',
     privacy: 'Privacy policy',
     accept: 'Accept',
     decline: 'Decline',
     reopen: 'Cookies'
   };
+
+  function isPhone() {
+    return typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
+  }
 
   function read() {
     try { return window.localStorage.getItem(KEY); } catch (e) { return null; }
@@ -73,7 +81,7 @@
 
     var p = document.createElement('p');
     p.className = 'consent-text';
-    p.textContent = COPY.text + ' ';
+    p.textContent = (isPhone() ? COPY.textPhone : COPY.text) + ' ';
     var policy = document.createElement('a');
     policy.href = '/privacy/';
     policy.textContent = COPY.privacy;
@@ -113,5 +121,15 @@
     footerList.appendChild(item);
   }
 
-  if (read() !== 'granted' && read() !== 'denied') show(null);
+  function askIfUndecided() {
+    if (read() !== 'granted' && read() !== 'denied') show(null);
+  }
+
+  /* A prerendered page waits until it is opened: the visitor may answer the
+     banner on the page they came from after this one was prepared. */
+  if (document.prerendering) {
+    document.addEventListener('prerenderingchange', askIfUndecided, { once: true });
+  } else {
+    askIfUndecided();
+  }
 })();
