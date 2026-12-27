@@ -785,6 +785,24 @@ export function validateSource() {
     throw new Error(`debug_mode is switched on outside the opt-in guard, so every real visitor would be reported as debug traffic: ${line.trim()}`);
   }
 
+  /* The banner and the privacy policy both say ad personalisation is always
+     off, so no consent call may set it to anything but 'denied'. And
+     traffic_type marks a visit as the owner's, which the property's data
+     filter then drops for good: set outside its guard, it would delete real
+     visitors from the reports. */
+  for (const [name, source] of [['gtag.js', gtagSource], ['consent.js', readFileSync(resolve(sourceRoot, 'consent.js'), 'utf8')]]) {
+    const lines = source.split('\n');
+    if (!lines.some((line) => line.includes('ad_personalization:'))) throw new Error(`${name}: no longer states ad_personalization`);
+    for (const line of lines) {
+      if (line.includes('ad_personalization:') && !line.includes("ad_personalization: 'denied'")) {
+        throw new Error(`${name}: ad personalisation must stay off: ${line.trim()}`);
+      }
+      if (/traffic_type\s*[:=]/.test(line) && !line.includes('if (studioZioInternal)')) {
+        throw new Error(`${name}: traffic_type is set outside the opt-in guard, so real visitors would be filtered out: ${line.trim()}`);
+      }
+    }
+  }
+
   // A support form that renders but cannot submit loses messages quietly, so
   // the three parts that carry a submission are asserted, not assumed: the
   // form itself, every required field, and the script that posts it.

@@ -91,7 +91,7 @@ export const EARLY_ACCESS_CONSENT_VERSION = '2026-09-21';
 const EARLY_ACCESS_CONSENT_TEXT =
   'I want to receive StudioZIO Early Access emails about product updates, release news and testing opportunities. I can unsubscribe at any time.';
 
-export const PRIVACY_POLICY_DATE = '2026-10-01';
+export const PRIVACY_POLICY_DATE = '2026-12-27';
 const PRIVACY_CONTACT_EMAIL = 'studiozioplugins@gmail.com';
 const analytics = `<script src="/assets/gtag.js"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"></script>
@@ -1993,7 +1993,7 @@ export function renderPrivacy() {
         <div class="rise">
           <p class="eyebrow">Privacy</p>
           <h1>Privacy policy</h1>
-          <p class="lede">What this site collects today, why, who processes it, and how to ask for a copy or deletion. Last updated <time datetime="${PRIVACY_POLICY_DATE}">21 September 2026</time>.</p>
+          <p class="lede">What this site collects today, why, who processes it, and how to ask for a copy or deletion. Last updated <time datetime="${PRIVACY_POLICY_DATE}">27 December 2026</time>.</p>
           <p><a href="#kvkk" lang="tr">KVKK Aydınlatma Metni (Türkçe)</a></p>
         </div>
       </div>
@@ -2029,6 +2029,7 @@ export function renderPrivacy() {
           <li>Sonavyr interest uses a first-party <code>__Host-sz-interest</code> cookie for up to one year to prevent repeat counting for the same offer. Only a hashed anonymous browser token and aggregate interest are stored in Upstash Redis (United States). No email, IP address or device fingerprint is stored by the counter. Clearing cookies or changing browser can count again. This is an expression of interest, not a purchase or preorder.</li>
           <li>Your cookie choice, stored in your browser&rsquo;s local storage under <code>studiozio-consent</code>, so the banner does not ask again.</li>
           <li>A session-only flag (<code>studiozio-debug</code>), set only when a tester adds <code>?_dbg=1</code> to an address.</li>
+          <li>A flag in local storage (<code>studiozio-internal</code>), set only when the site owner adds <code>?_int=1</code> to an address, so that the owner&rsquo;s own visits are left out of the statistics.</li>
         </ul>
         <p class="lede mt-md">To change your choice at any time, use the <strong>Cookies</strong> control in the footer of every page.</p>
       </div>
