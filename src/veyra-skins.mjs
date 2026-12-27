@@ -17,7 +17,7 @@ export function veyraSkinSwitcher({ width, height }) {
           src="/assets/media/veyra-ui-${skin.id}.webp"
           srcset="${veyraShotSrcset(skin.id)}"
           sizes="${VEYRA_HERO_SIZES}"
-          width="${width}" height="${height}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" aria-hidden="true"'}
+          width="${width}" height="${height}" decoding="async"${index === 0 ? ' fetchpriority="high"' : ' loading="lazy" fetchpriority="low" aria-hidden="true" hidden'}
           alt="StudioZIO Veyra interface in the ${skin.name} skin.">`).join('');
   const buttons = VEYRA_SKINS.map((skin, index) => `
         <button type="button" class="vy-skin" data-vy-skin="${skin.id}" aria-pressed="${index === 0}">
