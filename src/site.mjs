@@ -3661,6 +3661,8 @@ export function renderProductVeyra() {
     description: 'StudioZIO Veyra is coming soon for macOS: wavetable, granular and sample synthesis in AU, VST3, AAX and Standalone. Planned price $99.',
     canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
     current: 'products',
+    socialImage: '/assets/og/og-veyra.png',
+    socialImageAlt: 'StudioZIO Veyra — hybrid synthesizer for macOS, coming soon',
     jsonLd: jsonLdBlock([organizationNode, {
       '@type': 'SoftwareApplication',
       '@id': `${HUB_ORIGIN}${product.detailsUrl}#software`,
