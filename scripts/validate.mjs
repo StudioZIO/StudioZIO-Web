@@ -658,6 +658,7 @@ export function validateSource() {
     'Windows installers are Authenticode signed.',
     'Plug-ins for macOS &amp; Windows',
     'Audio plugins for macOS &amp; Windows',
+    'Every StudioZIO plug-in in one catalogue: macOS and Windows formats, compatibility, release status and available downloads.',
     'Each free plug-in here ships as a signed, notarized macOS installer (with signed Windows installers available on select products) — no account and no registration. The cards say what is available now and what is still coming.',
     'macOS &amp; Windows',
     'Inflator 1.0.0, Maximizer 1.0.3, Compressor 1.0.0 and De-Esser 1.0.0 for macOS (Universal), with signed Windows installers available for Inflator, Compressor and De-Esser.',
@@ -708,6 +709,19 @@ export function validateSource() {
     let sanitizedPage = page;
     for (const url of windowsDownloadUrls) sanitizedPage = sanitizedPage.replaceAll(url, '');
     sanitizedPage = sanitizedPage.replaceAll('>Download for Windows<', '');
+    /* A search description may list Windows formats only on the page of a
+       product with a catalogued Windows installer, and only its real ones. */
+    const ownWindows = windowsProducts.find((product) =>
+      page.includes(`rel="canonical" href="${HUB_ORIGIN}${product.detailsUrl}"`)
+    );
+    if (ownWindows) {
+      const title = `<title>${ownWindows.name} — free plug-in for macOS &amp; Windows</title>`;
+      const formats = `Windows: ${ownWindows.windows.formats.join(', ')}.`;
+      if (!page.includes(title) || !page.includes(formats)) {
+        throw new Error(`${ownWindows.name} title or description does not state its free Windows build`);
+      }
+      sanitizedPage = sanitizedPage.replaceAll(formats, '');
+    }
     for (const statement of APPROVED_WINDOWS_STATEMENTS) {
       sanitizedPage = sanitizedPage.replaceAll(statement, '');
     }

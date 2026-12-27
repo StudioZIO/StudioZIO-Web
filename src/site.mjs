@@ -38,6 +38,13 @@ const scriptTag = (name, mode = 'defer') => {
 };
 export const STYLESHEET_FILE = cssBundle('styles').file;
 const stylesheet = stylesheetTag('styles');
+/* Headline and body faces only. Preloads share the first round trips with the
+   stylesheet, so each extra one delays the first text: on throttled mobile,
+   two gave a first paint near 0.62 s, three 0.71 s and five 0.86 s, while the
+   last font finished at about 1.1 s in every case. */
+const FONT_PRELOADS = ['space-grotesk-700', 'inter-tight-400']
+  .map((name) => `<link rel="preload" href="/assets/fonts/${name}.core.woff2" as="font" type="font/woff2" crossorigin>`)
+  .join('\n  ');
 export const HUB_ORIGIN = 'https://www.studiozio.tech';
 const INSTAGRAM_URL = 'https://www.instagram.com/studio_zio_plugin/';
 const YOUTUBE_URL = 'https://www.youtube.com/@StudioZIO-plugins';
@@ -375,9 +382,7 @@ function shell({ title, description, canonical, current, content, styles = '', p
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="StudioZIO technical notes" href="/feed.xml">
   <link rel="dns-prefetch" href="https://www.googletagmanager.com">
-  <link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/inter-tight-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/assets/fonts/jetbrains-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+  ${FONT_PRELOADS}
   ${preloads}
   ${stylesheet}${styles}
   ${analytics}
@@ -786,7 +791,7 @@ function sonavyrMock() {
   return `<div class="mock">
       <div class="mock-head">
         <span class="mock-title"><span class="dot"></span>Sonavyr</span>
-        <span class="chip-row">${formatChip('sonavyr')}${chip('Notarized', 'flag')}</span>
+        <span class="chip-row">${formatChip('sonavyr')}</span>
       </div>
       <div class="mock-body sonavyr-card-visual">
         ${chromaLens()}
@@ -1182,8 +1187,8 @@ export function renderHome() {
 
 export function renderProducts() {
   return shell({
-    title: 'Audio plugins for macOS — StudioZIO Products',
-    description: 'Every StudioZIO plug-in for macOS in one catalogue: formats, Mac compatibility, release status and available downloads.',
+    title: 'Audio plugins for macOS & Windows — StudioZIO Products',
+    description: 'Every StudioZIO plug-in in one catalogue: macOS and Windows formats, compatibility, release status and available downloads.',
     canonical: `${HUB_ORIGIN}/products/`,
     current: 'products',
     jsonLd: productsJsonLd(),
@@ -1222,9 +1227,9 @@ export function renderProducts() {
 export function renderProductInflator() {
   const product = getProduct('inflator');
   return shell({
-    title: 'StudioZIO Inflator — harmonic enhancement for macOS',
+    title: 'StudioZIO Inflator — free plug-in for macOS & Windows',
     description:
-      'StudioZIO Inflator is a focused harmonic enhancement processor for macOS, in Audio Unit, VST3, AAX and Standalone, signed and notarized.',
+      'Free harmonic enhancement plug-in, one focused stage. macOS: Audio Unit, VST3, AAX, Standalone. Windows: VST3, AAX, Standalone. Signed installers.',
     canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
     current: 'products',
     scripts: EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : '',
@@ -1436,9 +1441,9 @@ export function renderProductMaximizer() {
 export function renderProductCompressor() {
   const product = getProduct('compressor');
   return shell({
-    title: 'StudioZIO Compressor — two-mode compression for macOS',
+    title: 'StudioZIO Compressor — free plug-in for macOS & Windows',
     description:
-      'StudioZIO Compressor is a two-mode compressor plug-in for macOS, Adaptive and Glue, in Audio Unit, VST3, AAX and Standalone, signed and notarized.',
+      'Free two-mode compressor plug-in, Adaptive and Glue. macOS: Audio Unit, VST3, AAX, Standalone. Windows: VST3, AAX, Standalone. Signed installers.',
     canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
     current: 'products',
     scripts: AB_SCRIPT + (EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''),
@@ -1571,7 +1576,7 @@ export function renderProductEverything() {
   const product = getProduct('everything');
   const contents = products.filter((entry) => entry.slug !== 'everything');
   return shell({
-    title: 'StudioZIO Everything — every plug-in in one installer',
+    title: 'StudioZIO Everything — seven plug-ins in one installer',
     description:
       'StudioZIO Everything puts all seven StudioZIO plug-ins on macOS from a single signed and notarized installer, in Audio Unit, VST3, AAX and Standalone.',
     canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
@@ -1670,9 +1675,9 @@ export function renderProductEverything() {
 export function renderProductDeEsser() {
   const product = getProduct('de-esser');
   return shell({
-    title: 'StudioZIO De-Esser — sibilance control for macOS',
+    title: 'StudioZIO De-Esser — free plug-in for macOS & Windows',
     description:
-      'StudioZIO De-Esser is a two-mode de-esser plug-in for macOS, Natural and Control, in Audio Unit, VST3, AAX and Standalone, signed and notarized.',
+      'Free two-mode de-esser plug-in, Natural and Control. macOS: Audio Unit, VST3, AAX, Standalone. Windows: VST3, AAX, Standalone. Signed installers.',
     canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
     current: 'products',
     scripts: AB_SCRIPT + (EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''),
@@ -3603,6 +3608,8 @@ export function renderProductSonavyr() {
     description: 'Two vocal tuning engines: expressive Natural correction and low-latency Synthetic hard tune. Hear the demos. Sonavyr is coming soon for macOS.',
     canonical: `${HUB_ORIGIN}/products/sonavyr/`,
     current: 'products',
+    socialImage: '/assets/og/og-sonavyr.png',
+    socialImageAlt: 'StudioZIO Sonavyr — vocal pitch correction for macOS, coming soon',
     styles: stylesheetTag('sonavyr'),
     scripts: `${scriptTag('sonavyr-demo.js', 'module')}${scriptTag('sonavyr-video.js')}${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
     content: sonavyrContent(earlyAccessSignup('sonavyr', 'Sign up for our newsletter so you don’t miss this release.'))

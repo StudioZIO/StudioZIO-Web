@@ -61,7 +61,24 @@ repository-to-project mapping for all of them are recorded in
 `docs/CANONICAL-ARCHITECTURE.md` in the [TempoDelay](https://github.com/StudioZIO/TempoDelay) repository. A change here
 does not authorize rebuilding or repointing another surface.
 
+## Fonts and prerendering
+
+`src/fonts/` holds each face split in two: `.core.woff2` has the characters the
+pages normally use, `.ext.woff2` the rest, loaded only when a page needs one
+(`unicode-range` in `src/styles.css`). The untouched originals are in
+`src/fonts-full/` and are not deployed. `scripts/subset_fonts.py` regenerates
+the split; it is a manual step, not part of the build. Fonts are cached as
+immutable for a year, so a changed font needs a new filename.
+
+`src/speculation-rules.json` lets supporting browsers prepare a page when a
+visitor hovers over its link. `gtag.js` and `consent.js` wait for the page to
+be opened, so a prepared page that is never visited is not counted.
+
 ## Sonavyr coming soon and interest counter
+
+Sonavyr is announced, not released. Until it has a public download, its card
+carries no version, notarization or Standalone label; `test_products.mjs`
+checks this.
 
 The homepage Instruments list and `/products/` share the Sonavyr product card,
 which links to `/products/sonavyr/`. The standalone homepage spotlight and the

@@ -1,7 +1,7 @@
 // 1200 × 630 template documented in src/og/README.md. Fonts are embedded so
 // rendering is independent of network access. Capture at device scale 1.
 import {readFileSync} from 'node:fs';
-const font=(file)=>readFileSync(new URL('../src/fonts/'+file,import.meta.url)).toString('base64');
+const font=(file)=>readFileSync(new URL('../src/fonts-full/'+file,import.meta.url)).toString('base64');
 const tokens=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8').match(/:root \{[\s\S]*?\n\}/)[0];
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function pressShareCard({status,name,description}){return `<!doctype html><html lang="en"><meta charset="utf-8"><style>

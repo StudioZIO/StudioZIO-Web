@@ -101,11 +101,13 @@ function verify({ files, hosting }) {
     if (product.version) assert.ok(cards[index].includes(`v${product.version}`));
     if (product.slug === 'sonavyr') {
       assert.ok(cards[index].includes('$99 · 14-day free trial'));
-      assert.ok(cards[index].includes('AU · VST3 · AAX · Standalone'));
+      assert.ok(cards[index].includes('AU · VST3 · AAX'));
+      assert.ok(cards[index].includes('Coming soon'));
+      assert.doesNotMatch(cards[index], /Standalone|Notarized|v1\.0\.0/, 'Sonavyr is announced, not released: no version, notarization or Standalone label');
       assert.ok(cards[index].includes('Universal'));
       assert.equal((cards[index].match(/class="lens-note"/g)||[]).length,12);
       assert.ok(!cards[index].includes('Free download'));
-      assert.match(cards[index], /class="mock-head"[\s\S]*Sonavyr[\s\S]*Notarized[\s\S]*class="mock-body sonavyr-card-visual"/);
+      assert.match(cards[index], /class="mock-head"[\s\S]*Sonavyr[\s\S]*class="mock-body sonavyr-card-visual"/);
       assert.ok(cards[index].indexOf('mock-head') < cards[index].indexOf('chroma-panel'));
     }
     if (product.slug === 'novyra') {

@@ -299,9 +299,11 @@ export function getProduct(slug) {
 // changing the existing bundle.
 export const sonavyr = Object.freeze({
   slug: 'sonavyr', name: 'StudioZIO Sonavyr', shortName: 'Sonavyr',
-  version: '1.0.0', platform: 'macOS', architecture: 'Universal',
-  formats: Object.freeze(['Audio Unit (AU)', 'VST3', 'AAX', 'Standalone']),
-  compactFormats: 'AU / VST3 / AAX / Standalone',
+  /* Announced, not released: no version until there is a public download, and
+     only the formats its own page names (Standalone is not announced there). */
+  platform: 'macOS', architecture: 'Universal',
+  formats: Object.freeze(['Audio Unit (AU)', 'VST3', 'AAX']),
+  compactFormats: 'AU / VST3 / AAX',
   price: '$99 · 14-day free trial', availability: 'Coming soon',
   description: 'Two engines for vocal pitch correction: expressive Natural tuning and low-latency Synthetic hard tune.',
   detailsUrl: '/products/sonavyr/'
