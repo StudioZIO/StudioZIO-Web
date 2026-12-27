@@ -58,7 +58,7 @@ export const products = Object.freeze([
     price: 'Free',
     availability: 'Available now',
     description:
-      'One installer that puts all seven StudioZIO plug-ins on the machine, so there is one download and one checksum instead of seven.',
+      'One installer that puts seven StudioZIO plug-ins on the machine, so there is one download and one checksum instead of seven.',
     detailsUrl: '/products/everything/'
   }),
   Object.freeze({

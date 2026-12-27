@@ -1578,7 +1578,7 @@ export function renderProductEverything() {
   return shell({
     title: 'StudioZIO Everything — seven plug-ins in one installer',
     description:
-      'StudioZIO Everything puts all seven StudioZIO plug-ins on macOS from a single signed and notarized installer, in Audio Unit, VST3, AAX and Standalone.',
+      'StudioZIO Everything puts seven StudioZIO plug-ins on macOS from a single signed and notarized installer, in Audio Unit, VST3, AAX and Standalone.',
     canonical: `${HUB_ORIGIN}${product.detailsUrl}`,
     current: 'products',
     scripts: `${COUNTER_SCRIPT}${METERS_SCRIPT}` + (EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''),
@@ -3572,7 +3572,7 @@ export function renderCommunityRoadmap() {
               <h3>StudioZIO Sonavyr</h3>
               ${chip('In Development')}
             </div>
-            <p>Dual-engine vocal pitch correction (Natural and Synthetic) for macOS in AU, VST3, AAX and Standalone.</p>
+            <p>Dual-engine vocal pitch correction (Natural and Synthetic) for macOS in AU, VST3 and AAX.</p>
           </article>
           <article class="panel roadmap-card">
             <div class="roadmap-card-head">
