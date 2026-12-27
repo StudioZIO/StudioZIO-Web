@@ -62,6 +62,7 @@
     this.gains = null;
     this.analyser = null;
     this.frame = null;
+    this.lastPct = -1;
     this.bind();
     this.paint();
   }
@@ -238,8 +239,12 @@
 
     if (duration > 0) {
       var ratio = clamp(element.currentTime / duration, 0, 1);
-      if (this.progressBar) this.progressBar.style.width = (ratio * 100).toFixed(2) + '%';
-      if (this.progress) this.progress.setAttribute('aria-valuenow', Math.round(ratio * 100));
+      if (this.progressBar) this.progressBar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+      var pct = Math.round(ratio * 100);
+      if (this.progress && pct !== this.lastPct) {
+        this.lastPct = pct;
+        this.progress.setAttribute('aria-valuenow', pct);
+      }
     }
 
     if (this.analyser && this.levels) {

@@ -1,9 +1,11 @@
 import {sonavyrContent} from './sonavyr.mjs';
 import {chromaLens} from './chroma-lens.mjs';
 import {novyraContent} from './novyra.mjs';
-import {veyraContent} from './veyra.mjs';
-import {veyraEngineIcon} from './veyra-icon.mjs';
-import {novyraCollapseIcon} from './novyra-icon.mjs';
+import { veyraContent } from './veyra.mjs';
+import { VEYRA_HERO_SIZES } from './veyra-skins.mjs';
+import { veyraEngineIcon } from './veyra-icon.mjs';
+import { novyraCollapseIcon } from './novyra-icon.mjs';
+import { cssBundle, jsAsset, minifyHtml } from './assets.mjs';
 import {
   getProduct,
   products,
@@ -17,25 +19,15 @@ import {
 import { windowsDownloadButton } from './windows-download.mjs';
 import { mediaSeconds } from './media.mjs';
 import { notes, notesNewestFirst, getNote } from './notes.mjs';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/* The stylesheet ships under a content-addressed name.
-
-   It used to be a fixed /assets/styles.css with a day-long max-age, which
-   meant a deploy could hand a returning visitor the new markup and the old
-   stylesheet at the same time -- and it did: the signal-path rail arrived as
-   unstyled text and retired colours kept rendering, because the browser was
-   still holding yesterday's CSS. A name that changes with the bytes cannot
-   be stale, so the pair can never disagree again and the file can be cached
-   for a year instead of a day. */
-export const STYLESHEET_FILE = `styles-${createHash('sha256')
-  .update(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), 'styles.css')))
-  .digest('hex')
-  .slice(0, 10)}.css`;
-const stylesheet = `/assets/${STYLESHEET_FILE}`;
+/* All stylesheets and scripts ship under content-addressed names and are
+   minified at build time so markup and assets always deploy as one unit and
+   can be cached immutably for a year. */
+export const STYLESHEET_FILE = cssBundle('styles').file;
+const stylesheet = cssBundle('styles').url;
 export const HUB_ORIGIN = 'https://www.studiozio.tech';
 const INSTAGRAM_URL = 'https://www.instagram.com/studio_zio_plugin/';
 const YOUTUBE_URL = 'https://www.youtube.com/@StudioZIO-plugins';
@@ -93,11 +85,12 @@ const EARLY_ACCESS_CONSENT_TEXT =
 
 export const PRIVACY_POLICY_DATE = '2026-12-27';
 const PRIVACY_CONTACT_EMAIL = 'studiozioplugins@gmail.com';
-const analytics = `<script src="/assets/gtag.js"></script>
+const analytics = `<script src="${jsAsset('gtag.js').url}"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}"></script>
-  <script src="/assets/consent.js" defer></script>
-  <script src="/assets/events.js" defer></script>
-  <script src="/assets/header-search.js" defer></script>`;
+  <script src="${jsAsset('consent.js').url}" defer></script>
+  <script src="${jsAsset('events.js').url}" defer></script>
+  <script src="${jsAsset('header-search.js').url}" defer></script>
+  <script src="${jsAsset('prefetch.js').url}" defer></script>`;
 
 function escapeHtml(value) {
   return String(value)
@@ -341,9 +334,9 @@ const inflatorJsonLd = () => {
   ]);
 };
 
-function shell({ title, description, canonical, current, content, scripts = '', socialImage = DEFAULT_SOCIAL_IMAGE, socialImageAlt = 'StudioZIO — audio plug-ins for macOS', jsonLd = '' }) {
+function shell({ title, description, canonical, current, content, styles = '', preloads = '', scripts = '', socialImage = DEFAULT_SOCIAL_IMAGE, socialImageAlt = 'StudioZIO — audio plug-ins for macOS', jsonLd = '' }) {
   const image = `${HUB_ORIGIN}${socialImage}`;
-  return `<!doctype html>
+  return minifyHtml(`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -371,8 +364,12 @@ function shell({ title, description, canonical, current, content, scripts = '', 
   <title>${escapeHtml(title)}</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="alternate" type="application/rss+xml" title="StudioZIO technical notes" href="/feed.xml">
-  <link rel="stylesheet" href="${stylesheet}">
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com">
   <link rel="preload" href="/assets/fonts/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/inter-tight-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/jetbrains-mono-500.woff2" as="font" type="font/woff2" crossorigin>
+  ${preloads}
+  <link rel="stylesheet" href="${stylesheet}">${styles}
   ${analytics}
   ${jsonLd}
   ${scripts}
@@ -414,7 +411,7 @@ function shell({ title, description, canonical, current, content, scripts = '', 
     </div>
   </footer>
 </body>
-</html>`;
+</html>`);
 }
 
 /* ---------- live plugin mocks ------------------------------------------
@@ -1039,14 +1036,16 @@ function hearItFirst() {
     </section>`;
 }
 
-const AB_SCRIPT = '<script src="/assets/ab.js" defer></script>';
+const AB_SCRIPT = `<script src="${jsAsset('ab.js').url}" defer></script>`;
 /* The rack is on both catalogue surfaces and nowhere else, so it loads on
    both and nowhere else. */
-const RACK_SCRIPT = '<script src="/assets/rack.js" defer></script>';
-const COUNTER_SCRIPT = '<script src="/assets/counter.js" defer></script>';
+const RACK_SCRIPT = `<script src="${jsAsset('rack.js').url}" defer></script>`;
+const COUNTER_SCRIPT = `<script src="${jsAsset('counter.js').url}" defer></script>`;
 /* The level meters on the mocks, wherever the mocks are: both catalogue
    surfaces and the Everything page. */
-const METERS_SCRIPT = '<script src="/assets/meters.js" defer></script>';
+const METERS_SCRIPT = `<script src="${jsAsset('meters.js').url}" defer></script>`;
+const CATALOG_ICON_STYLES = `<link rel="stylesheet" href="${cssBundle('catalog-icons').url}">`;
+const CATALOG_ICON_SCRIPTS = `<script type="module" src="${jsAsset('chroma-lens.js').url}"></script><script type="module" src="${jsAsset('novyra-icon.js').url}"></script><script type="module" src="${jsAsset('veyra-icon.js').url}"></script>`;
 
 /* ---------- cards ------------------------------------------------------- */
 
@@ -1134,7 +1133,8 @@ export function renderHome() {
     canonical: `${HUB_ORIGIN}/`,
     current: 'hub',
     jsonLd: homeJsonLd(),
-    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script><link rel="stylesheet" href="/assets/veyra-icon.css"><script type="module" src="/assets/veyra-icon.js"></script>`,
+    styles: CATALOG_ICON_STYLES,
+    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}${CATALOG_ICON_SCRIPTS}`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="hero-grid hero--stacked">
@@ -1177,7 +1177,8 @@ export function renderProducts() {
     canonical: `${HUB_ORIGIN}/products/`,
     current: 'products',
     jsonLd: productsJsonLd(),
-    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}<link rel="stylesheet" href="/assets/chroma-lens.css"><script type="module" src="/assets/chroma-lens.js"></script><link rel="stylesheet" href="/assets/novyra-icon.css"><script type="module" src="/assets/novyra-icon.js"></script><link rel="stylesheet" href="/assets/veyra-icon.css"><script type="module" src="/assets/veyra-icon.js"></script>`,
+    styles: CATALOG_ICON_STYLES,
+    scripts: `${RACK_SCRIPT}${METERS_SCRIPT}${CATALOG_ICON_SCRIPTS}`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="rise">
@@ -1238,7 +1239,7 @@ export function renderProductInflator() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The Inflator window</h2>
         <img class="product-shot" src="/assets/media/inflator-ui.webp" width="480" height="384"
-          decoding="async" loading="lazy"
+          decoding="async"
           alt="The StudioZIO Inflator window: an Amount slider, Input and Output gain fields, the Engaged switch, and input/output level meters.">
       </div>
     </section>
@@ -1343,7 +1344,7 @@ export function renderProductMaximizer() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The Maximizer window</h2>
         <img class="product-shot" src="/assets/media/maximizer-ui.webp" width="480" height="533"
-          decoding="async" loading="lazy"
+          decoding="async"
           alt="The StudioZIO Maximizer window: Input Gain and Ceiling controls, the Engaged switch, and input sample peak, output true peak and gain-reduction meters.">
       </div>
     </section>
@@ -1453,7 +1454,7 @@ export function renderProductCompressor() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The Compressor window</h2>
         <img class="product-shot" src="/assets/media/compressor-ui.webp" width="558" height="419"
-          decoding="async" loading="lazy"
+          decoding="async"
           alt="The StudioZIO Compressor window: the Mode selector set to Glue, a single Compression control, the Engaged switch, and input, output and gain-reduction meters in dBFS and dB.">
       </div>
     </section>
@@ -1687,7 +1688,7 @@ export function renderProductDeEsser() {
       <div class="shell">
         <h2 id="shot-title" class="sr-only">The De-Esser window</h2>
         <img class="product-shot" src="/assets/media/de-esser-ui.webp" width="500" height="380"
-          decoding="async" loading="lazy"
+          decoding="async"
           alt="The StudioZIO De-Esser window: the Mode selector offering Natural and Control, a single Amount slider, the Engaged switch, and input, output and gain-reduction meters in dBFS and dB.">
       </div>
     </section>
@@ -1774,7 +1775,7 @@ export function renderContact() {
       'Reach the person who writes the code behind the StudioZIO plug-ins: bug reports, host compatibility and setup questions, answered directly.',
     canonical: `${HUB_ORIGIN}/contact/`,
     current: 'contact',
-    scripts: '<script src="/assets/contact.js" defer></script>',
+    scripts: `<script src="${jsAsset('contact.js').url}" defer></script>`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="rise">
@@ -1864,14 +1865,15 @@ export function renderContact() {
    Buttondown, and a form that cannot submit is a promise the page could not
    keep. */
 
-export function renderSearch() {
+export function renderSearch({ searchIndexUrl = '/assets/search-index.json', searchScriptUrl = jsAsset('search.js').url } = {}) {
   return shell({
     title: 'Search every StudioZIO page — StudioZIO',
     description:
       'Search every StudioZIO page at once: the hub, the Mastering Suite site, Tempo Delay and MixRack. It runs in your browser, with no query sent anywhere.',
     canonical: `${HUB_ORIGIN}/search/`,
     current: 'search',
-    scripts: '<script src="/assets/search.js" defer></script>',
+    preloads: `<link rel="preload" href="${escapeHtml(searchIndexUrl)}" as="fetch" crossorigin="anonymous">`,
+    scripts: `<script src="${escapeHtml(searchScriptUrl)}" defer></script>`,
     content: `<section class="hero tech-grid">
       <div class="shell">
         <div class="rise">
@@ -2103,7 +2105,7 @@ export function renderPrivacy() {
    no email, which is the promise FREE_PROMISE makes. Same list, same consent
    wording and version; only metadata__source differs, so the list records
    which page a sign-up came from. One form per page, so the ids stay fixed. */
-const EARLY_ACCESS_SCRIPT = '<script src="/assets/early-access.js" defer></script>';
+const EARLY_ACCESS_SCRIPT = `<script src="${jsAsset('early-access.js').url}" defer></script>`;
 
 function earlyAccessSignup(slug, introduction = 'Join StudioZIO Early Access for product updates, release news and future testing opportunities.') {
   if (!EARLY_ACCESS_ENABLED) return '';
@@ -2680,7 +2682,7 @@ function noteFigureScripts(note) {
         return figure.script;
       })
   );
-  return [...wanted].map((file) => `<script src="/assets/${file}" defer></script>`).join('');
+  return [...wanted].map((file) => `<script src="${jsAsset(file).url}" defer></script>`).join('');
 }
 
 /* A note is an article, and until now it did not say so: the catalogue and the
@@ -3581,7 +3583,17 @@ export function renderCommunityRoadmap() {
   });
 }
 
-export function renderProductSonavyr(){return shell({title:"Sonavyr — Vocal Tuning · Coming Soon | StudioZIO",description:"Two vocal tuning engines: expressive Natural correction and low-latency Synthetic hard tune. Hear the demos. Sonavyr is coming soon for macOS.",canonical:`${HUB_ORIGIN}/products/sonavyr/`,current:"products",scripts:`<link rel="stylesheet" href="/assets/sonavyr.css"><script type="module" src="/assets/sonavyr-demo.js"></script><script src="/assets/sonavyr-video.js" defer></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,content:sonavyrContent(earlyAccessSignup('sonavyr', 'Sign up for our newsletter so you don’t miss this release.'))});}
+export function renderProductSonavyr() {
+  return shell({
+    title: 'Sonavyr — Vocal Tuning · Coming Soon | StudioZIO',
+    description: 'Two vocal tuning engines: expressive Natural correction and low-latency Synthetic hard tune. Hear the demos. Sonavyr is coming soon for macOS.',
+    canonical: `${HUB_ORIGIN}/products/sonavyr/`,
+    current: 'products',
+    styles: `<link rel="stylesheet" href="${cssBundle('sonavyr').url}">`,
+    scripts: `<script type="module" src="${jsAsset('sonavyr-demo.js').url}"></script><script src="${jsAsset('sonavyr-video.js').url}" defer></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
+    content: sonavyrContent(earlyAccessSignup('sonavyr', 'Sign up for our newsletter so you don’t miss this release.'))
+  });
+}
 
 const novyraJsonLd = () => {
   const product = getProduct('novyra');
@@ -3611,7 +3623,9 @@ export function renderProductNovyra() {
     socialImage: '/assets/og/og-novyra.png',
     socialImageAlt: 'StudioZIO Novyra — dual-cycle collapse wavetable synthesizer for macOS',
     jsonLd: novyraJsonLd(),
-    scripts: `<link rel="stylesheet" href="/assets/novyra-icon.css"><link rel="stylesheet" href="/assets/novyra.css"><script type="module" src="/assets/novyra-icon.js"></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
+    preloads: '<link rel="preload" as="image" imagesrcset="/assets/media/novyra-ui-640.webp 640w, /assets/media/novyra-ui-1024.webp 1024w, /assets/media/novyra-ui.webp 1440w" imagesizes="(min-width: 900px) 680px, calc(100vw - 3rem)" fetchpriority="high">',
+    styles: `<link rel="stylesheet" href="${cssBundle('novyra').url}">`,
+    scripts: `<script type="module" src="${jsAsset('novyra-icon.js').url}"></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
     content: novyraContent(
       earlyAccessSignup(
         'novyra',
@@ -3638,7 +3652,9 @@ export function renderProductVeyra() {
       applicationCategory: 'MultimediaApplication',
       publisher: { '@id': ORGANIZATION_ID }
     }]),
-    scripts: `<link rel="stylesheet" href="/assets/veyra.css"><script type="module" src="/assets/veyra-skins.js"></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
+    preloads: `<link rel="preload" as="image" imagesrcset="/assets/media/veyra-ui-graphite-640.webp 640w, /assets/media/veyra-ui-graphite-1024.webp 1024w, /assets/media/veyra-ui-graphite.webp 1600w" imagesizes="${VEYRA_HERO_SIZES}" fetchpriority="high">`,
+    styles: `<link rel="stylesheet" href="${cssBundle('veyra').url}">`,
+    scripts: `<script type="module" src="${jsAsset('veyra-skins.js').url}"></script>${EARLY_ACCESS_ENABLED ? EARLY_ACCESS_SCRIPT : ''}`,
     content: veyraContent(earlyAccessSignup('veyra', 'Join StudioZIO Early Access for Veyra release announcements.'))
   });
 }

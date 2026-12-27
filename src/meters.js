@@ -184,6 +184,7 @@
   }
 
   var cards = [];
+  var cardByMock = new Map();
   Array.prototype.forEach.call(mocks, function (mock) {
     var title = mock.querySelector('.mock-title');
     var name = title ? title.textContent.trim() : '';
@@ -194,7 +195,7 @@
     var rand = rng(hash(name) ^ Math.floor(Math.random() * 4294967296));
     var card = {
       mock: mock,
-      visible: true,
+      visible: !('IntersectionObserver' in window),
       source: makeSource(rand, HOT[name] || 0, name === 'De-Esser'),
       drift: [stereoDrift(rand), stereoDrift(rand)],
       process: [PROCESS[name](rand), PROCESS[name](rand)],
@@ -210,40 +211,41 @@
           : 'out';
       var bars = group.querySelectorAll('.meters-row i');
       Array.prototype.forEach.call(bars, function (bar, i) {
-        card.rows.push({ bar: bar, role: role, ch: i, meter: role === 'gr' ? null : peakMeter() });
+        card.rows.push({ bar: bar, role: role, ch: i, meter: role === 'gr' ? null : peakMeter(), last: '' });
       });
     });
     mock.classList.add('meters-live');
     cards.push(card);
+    cardByMock.set(mock, card);
   });
-  if (cards.length === 0) return;
 
-  /* Off-screen cards stop costing anything. */
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        cards.forEach(function (card) {
-          if (card.mock === entry.target) card.visible = entry.isIntersecting;
-        });
-      });
-    });
-    cards.forEach(function (card) { io.observe(card.mock); });
-  }
-
+  var visibleCount = 'IntersectionObserver' in window ? 0 : cards.length;
   var last = null;
+  var rafId = 0;
+
   function frame(now) {
+    rafId = 0;
+    if (visibleCount <= 0 || document.hidden) {
+      last = null;
+      return;
+    }
     // after a hidden tab or a long frame, resume rather than jump
     var dt = last === null ? 1 / 60 : Math.min(0.05, (now - last) / 1000);
     last = now;
-    cards.forEach(function (card) {
+    for (var c = 0; c < cards.length; c += 1) {
+      var card = cards[c];
+      if (!card.visible) continue;
       var src = card.source(dt);
-      var levels = [0, 1].map(function (ch) {
-        var inDb = src + card.drift[ch](dt);
-        var r = card.process[ch](inDb, dt);
-        return { in: inDb, out: r[0], gr: r[1] };
-      });
-      if (!card.visible) return;
-      card.rows.forEach(function (row) {
+      var in0 = src + card.drift[0](dt);
+      var r0 = card.process[0](in0, dt);
+      var in1 = src + card.drift[1](dt);
+      var r1 = card.process[1](in1, dt);
+      var levels = [
+        { in: in0, out: r0[0], gr: r0[1] },
+        { in: in1, out: r1[0], gr: r1[1] }
+      ];
+      for (var j = 0; j < card.rows.length; j += 1) {
+        var row = card.rows[j];
         var l = levels[row.ch];
         var scale;
         if (row.role === 'gr') {
@@ -253,10 +255,46 @@
         } else {
           scale = levelScale(row.meter(row.role === 'in' ? l.in : l.out, dt));
         }
-        row.bar.style.transform = 'scaleX(' + scale.toFixed(4) + ')';
-      });
-    });
-    window.requestAnimationFrame(frame);
+        var rounded = scale.toFixed(3);
+        if (rounded !== row.last) {
+          row.last = rounded;
+          row.bar.style.transform = 'scaleX(' + rounded + ')';
+        }
+      }
+    }
+    rafId = window.requestAnimationFrame(frame);
   }
-  window.requestAnimationFrame(frame);
+
+  function syncLoop() {
+    var shouldRun = cards.length > 0 && visibleCount > 0 && !document.hidden;
+    if (shouldRun && !rafId) {
+      last = null;
+      rafId = window.requestAnimationFrame(frame);
+    } else if (!shouldRun && rafId) {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+      last = null;
+    }
+  }
+
+  /* Off-screen mocks pause both CSS animations and JS meter rAF loops. */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i += 1) {
+        var entry = entries[i];
+        var on = entry.isIntersecting;
+        entry.target.classList.toggle('is-offscreen', !on);
+        var card = cardByMock.get(entry.target);
+        if (card && card.visible !== on) {
+          card.visible = on;
+          visibleCount += on ? 1 : -1;
+        }
+      }
+      syncLoop();
+    }, { rootMargin: '120px 0px' });
+    Array.prototype.forEach.call(mocks, function (mock) { io.observe(mock); });
+  }
+
+  document.addEventListener('visibilitychange', syncLoop);
+  syncLoop();
 })();
